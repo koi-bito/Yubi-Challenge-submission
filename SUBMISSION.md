@@ -2,7 +2,7 @@ Submission Header: Problem 5 – Autonomous Portfolio Management System
 Candidate Name: Kunal Aggarwal
 Institution & Roll Identifier: Vellore Institute of Technology | 23BCE10544
 GitHub Repository Link: https://github.com/koi-bito/Yubi-Challenge-submission
-Target Commit Hash: a72eab6
+Target Commit Hash: fe0e96c
 
 # 1. Problem Definition
 
