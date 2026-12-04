@@ -47,6 +47,7 @@ class ProposedBatch(BaseModel):
     orders: tuple[ProposedOrder, ...] = ()
     is_remediation: bool = False
     proposing_agent: str = "PortfolioConstructionAgent"
+    projection_residual: float = 0.0
 
 
 class RuleViolation(BaseModel):

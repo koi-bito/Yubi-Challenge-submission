@@ -75,10 +75,10 @@ def _project_target_weights(
     signals_vol: Mapping[str, float],
     regime_scale: float,
     buf: Decimal,
-) -> tuple[dict[str, Decimal], Decimal]:
+) -> tuple[dict[str, Decimal], Decimal, float]:
     """Compute constrained risk-budgeted target weights projected onto suitability polytope.
 
-    Returns (asset_weights, settled_cash_target_weight).
+    Returns (asset_weights, settled_cash_target_weight, max_constraint_residual).
     """
     cash_floor = _effective_cash_floor(client, band)
     cash_target = min(0.95, float(cash_floor + buf) + (1.0 - regime_scale) * 0.15)
@@ -98,9 +98,10 @@ def _project_target_weights(
             return (
                 {k: Decimal(str(round(v, 6))) for k, v in weights.items()},
                 Decimal(str(round(settled_cash_target, 6))),
+                0.0,
             )
         if not non_cash:
-            return ({}, Decimal("1"))
+            return ({}, Decimal("1"), 0.0)
 
     # If no T-bills are eligible/tradable, hold entire cash floor in settled cash
     if not tbills:
@@ -192,8 +193,31 @@ def _project_target_weights(
         if not changed:
             break
 
+    single_residual = max(
+        (max(0.0, w.get(a.ticker, 0.0) - single_cap) for a in non_cash),
+        default=0.0,
+    )
+    eq_residual = max(
+        0.0,
+        sum(w.get(a.ticker, 0.0) for a in non_cash if a.asset_class == "equity") - eq_cap,
+    )
+    hy_residual = max(
+        0.0,
+        sum(w.get(a.ticker, 0.0) for a in non_cash if a.asset_class == "hy_credit") - hy_cap,
+    )
+    dur_residual = max(
+        0.0,
+        sum(
+            w.get(a.ticker, 0.0) * float(asset_map[a.ticker].duration_years)
+            for a in non_cash
+            if a.is_fixed_income
+        )
+        - dur_cap,
+    )
+    projection_residual = max(single_residual, eq_residual, hy_residual, dur_residual)
+
     dec_weights = {t: Decimal(str(round(val, 6))) for t, val in w.items() if val > 1e-6}
-    return (dec_weights, Decimal(str(round(settled_cash_target, 6))))
+    return (dec_weights, Decimal(str(round(settled_cash_target, 6))), projection_residual)
 
 
 def propose_portfolio_batch(
@@ -225,7 +249,7 @@ def propose_portfolio_batch(
         )
 
     eligible = _eligible_assets(client, band, assets, market_prices, remediation)
-    target_weights, _ = _project_target_weights(
+    target_weights, _, projection_residual = _project_target_weights(
         client=client,
         band=band,
         eligible=eligible,
@@ -479,6 +503,7 @@ def propose_portfolio_batch(
         orders=tuple(orders),
         is_remediation=is_rem,
         proposing_agent="PortfolioConstructionAgent",
+        projection_residual=projection_residual,
     )
 
 

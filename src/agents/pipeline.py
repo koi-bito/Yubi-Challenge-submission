@@ -43,6 +43,7 @@ class ClientTickState(TypedDict):
     audit_records: list[AuditRecord]
     final_batch: ProposedBatch | None
     final_outcome_override: str | None
+    max_projection_residual: float
 
 
 def _drift_enrich_node(state: ClientTickState) -> dict[str, Any]:
@@ -75,7 +76,11 @@ def _construction_node(state: ClientTickState) -> dict[str, Any]:
         rules=state["rules"],
         attempt=next_attempt,
     )
-    return {"proposed_batch": batch, "attempt": next_attempt}
+    return {
+        "proposed_batch": batch,
+        "attempt": next_attempt,
+        "max_projection_residual": max(state["max_projection_residual"], batch.projection_residual),
+    }
 
 
 def _compliance_gate_node(state: ClientTickState) -> dict[str, Any]:
@@ -187,6 +192,9 @@ def _execution_prepare_node(state: ClientTickState) -> dict[str, Any]:
     override: str | None = None
     if state["fallback_used"]:
         override = "FALLBACK_REMEDIATION" if batch.orders else "FALLBACK_HOLD"
+    max_res = max(state["max_projection_residual"], batch.projection_residual)
+    if batch.projection_residual != max_res:
+        batch = batch.model_copy(update={"projection_residual": max_res})
     return {"final_batch": batch, "final_outcome_override": override}
 
 
@@ -198,6 +206,7 @@ def _fail_closed_halt_node(state: ClientTickState) -> dict[str, Any]:
         orders=(),
         is_remediation=False,
         proposing_agent="ComplianceGateFailClosed",
+        projection_residual=state["max_projection_residual"],
     )
     return {
         "final_batch": empty_batch,
@@ -286,6 +295,7 @@ def run_client_tick_pipeline(
         "audit_records": [],
         "final_batch": None,
         "final_outcome_override": None,
+        "max_projection_residual": 0.0,
     }
     final_state: dict[str, Any] = _COMPILED_GRAPH.invoke(init_state)
     final_batch: ProposedBatch = final_state["final_batch"]

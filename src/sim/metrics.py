@@ -53,6 +53,7 @@ class BenchmarkSummary(BaseModel):
     double_fill_count: int
     max_conservation_error: Decimal
     fail_closed_events: int
+    max_projection_residual: float = 0.0
 
 
 def compute_nav_stats(
@@ -169,7 +170,7 @@ def compute_baselines(
 
         band = rules.get_band(client.risk_band)
         eligible = _eligible_assets(client, band, assets, tick0_raw, empty_rem)
-        w_map, cash_w = _project_target_weights(
+        w_map, cash_w, _ = _project_target_weights(
             client=client,
             band=band,
             eligible=eligible,

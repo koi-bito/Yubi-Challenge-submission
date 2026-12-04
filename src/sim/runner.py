@@ -143,6 +143,7 @@ def run_simulation(
     unresolved_breach_count = 0
     double_fill_count = 0
     max_conservation_error = ZERO
+    max_projection_residual = 0.0
     total_proposals = 0
     blocked_proposals = 0
     remediation_events = 0
@@ -234,6 +235,8 @@ def run_simulation(
                 err = abs(updated_state.conservation_discrepancy(market_prices))
                 if err > max_conservation_error:
                     max_conservation_error = err
+                if batch.projection_residual > max_projection_residual:
+                    max_projection_residual = batch.projection_residual
 
                 # Verify end-of-tick suitability compliance invariant (skip intentional fault tick)
                 if not inject_err:
@@ -297,6 +300,7 @@ def run_simulation(
             double_fill_count=double_fill_count,
             max_conservation_error=max_conservation_error,
             fail_closed_events=fail_closed_events,
+            max_projection_residual=max_projection_residual,
         )
 
         llm_summary = summarize_audit_events(audit_recs, llm_mode=llm_mode)

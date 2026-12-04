@@ -191,6 +191,7 @@ def main(argv: list[str] | None = None) -> int:
         f"UnresolvedDrift={s.unresolved_breach_count} | DoubleFills={s.double_fill_count} | "
         f"MaxConservationErr={s.max_conservation_error} | PASS={invariants_passed}"
     )
+    print(f"Proj Residual   : MaxProjectionResidual={s.max_projection_residual:.6g}")
     print(f"Audit Summary   : {result.llm_summary}")
     print(f"Artifacts       : {summary_path} | {result.db_path}")
 
