@@ -1,0 +1,100 @@
+assets:
+  - ticker: SHV
+    name: Short Treasury Bills ETF
+    asset_class: tbill_cash
+    duration_years: "0.25"
+    credit_rating: AAA
+    liquidity_tier: T0
+    settlement_days: 0
+    spread_bps: "1.0"
+    base_volatility: 0.008
+
+  - ticker: SGOV
+    name: 0-3 Month Treasury Cash ETF
+    asset_class: tbill_cash
+    duration_years: "0.10"
+    credit_rating: AAA
+    liquidity_tier: T0
+    settlement_days: 0
+    spread_bps: "1.0"
+    base_volatility: 0.005
+
+  - ticker: SHY
+    name: 1-3 Year Sovereign Treasury ETF
+    asset_class: sovereign_bond
+    duration_years: "1.90"
+    credit_rating: AAA
+    liquidity_tier: T1
+    settlement_days: 1
+    spread_bps: "2.0"
+    base_volatility: 0.025
+
+  - ticker: IEF
+    name: 7-10 Year Sovereign Treasury ETF
+    asset_class: sovereign_bond
+    duration_years: "7.50"
+    credit_rating: AAA
+    liquidity_tier: T1
+    settlement_days: 1
+    spread_bps: "3.0"
+    base_volatility: 0.075
+
+  - ticker: TLT
+    name: 20+ Year Long Sovereign Bond ETF
+    asset_class: sovereign_bond
+    duration_years: "16.50"
+    credit_rating: AAA
+    liquidity_tier: T1
+    settlement_days: 1
+    spread_bps: "4.0"
+    base_volatility: 0.145
+
+  - ticker: VCIT
+    name: Intermediate Investment-Grade Corporate Credit
+    asset_class: ig_credit
+    duration_years: "6.20"
+    credit_rating: A
+    liquidity_tier: T2
+    settlement_days: 2
+    spread_bps: "6.0"
+    base_volatility: 0.065
+
+  - ticker: LQD
+    name: Broad Investment-Grade Corporate Credit
+    asset_class: ig_credit
+    duration_years: "8.40"
+    credit_rating: BBB
+    liquidity_tier: T2
+    settlement_days: 2
+    spread_bps: "8.0"
+    base_volatility: 0.085
+
+  - ticker: HYG
+    name: High-Yield Corporate Credit ETF
+    asset_class: hy_credit
+    duration_years: "3.80"
+    credit_rating: BB
+    liquidity_tier: T3
+    settlement_days: 3
+    spread_bps: "18.0"
+    base_volatility: 0.110
+
+  - ticker: SPY
+    name: Broad Large-Cap Equity Index
+    asset_class: equity
+    duration_years: "0.00"
+    credit_rating: NR
+    liquidity_tier: T1
+    settlement_days: 1
+    spread_bps: "3.0"
+    base_volatility: 0.160
+
+  - ticker: QQQ
+    name: Large-Cap Growth Equity Index
+    asset_class: equity
+    duration_years: "0.00"
+    credit_rating: NR
+    liquidity_tier: T1
+    settlement_days: 1
+    spread_bps: "4.0"
+    base_volatility: 0.210

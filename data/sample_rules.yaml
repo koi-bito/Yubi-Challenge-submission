@@ -1,0 +1,62 @@
+version: "1.0.0"
+settled_cash_policy: "settled_cash"
+max_daily_turnover_pct: "0.15"
+commission_bps: "1.0"
+min_trade_notional: "50.00"
+remediation_buffer: "0.002"
+
+risk_bands:
+  ultra_conservative:
+    max_equity_pct: "0.10"
+    min_cash_pct: "0.20"
+    max_single_asset_pct: "0.35"
+    max_hy_credit_pct: "0.00"
+    max_duration_years: "4.0"
+    max_portfolio_duration_years: "2.5"
+    horizon_duration_multiplier: "1.5"
+    max_credit_rank: 2
+    max_settlement_days: 1
+
+  conservative:
+    max_equity_pct: "0.30"
+    min_cash_pct: "0.12"
+    max_single_asset_pct: "0.30"
+    max_hy_credit_pct: "0.00"
+    max_duration_years: "8.0"
+    max_portfolio_duration_years: "4.5"
+    horizon_duration_multiplier: "1.5"
+    max_credit_rank: 3
+    max_settlement_days: 2
+
+  moderate:
+    max_equity_pct: "0.55"
+    min_cash_pct: "0.08"
+    max_single_asset_pct: "0.28"
+    max_hy_credit_pct: "0.08"
+    max_duration_years: "10.0"
+    max_portfolio_duration_years: "6.0"
+    horizon_duration_multiplier: "1.5"
+    max_credit_rank: 5
+    max_settlement_days: 2
+
+  growth:
+    max_equity_pct: "0.75"
+    min_cash_pct: "0.05"
+    max_single_asset_pct: "0.30"
+    max_hy_credit_pct: "0.15"
+    max_duration_years: "18.0"
+    max_portfolio_duration_years: "8.0"
+    horizon_duration_multiplier: "1.5"
+    max_credit_rank: 6
+    max_settlement_days: 3
+
+  aggressive:
+    max_equity_pct: "0.90"
+    min_cash_pct: "0.05"
+    max_single_asset_pct: "0.35"
+    max_hy_credit_pct: "0.25"
+    max_duration_years: "20.0"
+    max_portfolio_duration_years: "10.0"
+    horizon_duration_multiplier: "1.5"
+    max_credit_rank: 6
+    max_settlement_days: 3

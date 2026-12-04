@@ -1,0 +1,64 @@
+[project]
+name = "yubi-portfolio-mgmt"
+version = "0.1.0"
+description = "Deterministic multi-agent autonomous portfolio management system with fail-closed suitability compliance invariants."
+readme = "README.md"
+requires-python = ">=3.12,<3.14"
+dependencies = [
+    "langgraph>=0.2.60,<1.1.0",
+    "numpy>=2.1.0,<3.0.0",
+    "pandas>=2.2.3,<3.0.0",
+    "pydantic>=2.10.0,<3.0.0",
+    "pyyaml>=6.0.2,<7.0.0",
+]
+
+[dependency-groups]
+dev = [
+    "mypy>=1.13.0",
+    "pandas-stubs>=2.2.3.241126",
+    "pytest>=8.3.0",
+    "ruff>=0.8.0",
+    "types-pyyaml>=6.0.12.20240917",
+]
+
+[project.scripts]
+yubi-pms = "sim.cli:main"
+
+[build-system]
+requires = ["hatchling>=1.26.0"]
+build-backend = "hatchling.build"
+
+[tool.hatch.build.targets.wheel]
+packages = [
+    "src/agents",
+    "src/assets",
+    "src/clients",
+    "src/compliance",
+    "src/ledger",
+    "src/market",
+    "src/sim",
+]
+
+[tool.ruff]
+target-version = "py312"
+line-length = 100
+src = ["src", "tests", "scripts"]
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "UP", "B", "SIM", "W", "RUF"]
+ignore = ["B008"]
+
+[tool.mypy]
+python_version = "3.12"
+strict = true
+mypy_path = "src"
+explicit_package_bases = true
+warn_unused_ignores = true
+warn_return_any = true
+disallow_untyped_defs = true
+disallow_any_generics = true
+
+[tool.pytest.ini_options]
+pythonpath = ["src"]
+testpaths = ["tests"]
+addopts = "-q --tb=short"

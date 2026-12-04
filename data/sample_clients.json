@@ -1,0 +1,903 @@
+{
+  "clients": [
+    {
+      "client_id": "CLT-001",
+      "name": "Client 001 (Aggressive)",
+      "risk_band": "aggressive",
+      "horizon_years": "22.1",
+      "liquidity_need_pct": "0.072",
+      "max_settlement_days": 3,
+      "initial_cash": "742703.31",
+      "initial_holdings": {
+        "QQQ": "10930.329349",
+        "SPY": "11685.682162",
+        "HYG": "4865.939553",
+        "IEF": "1532.712238",
+        "LQD": "1552.407493",
+        "SHY": "1506.994164",
+        "VCIT": "1570.833784"
+      },
+      "excluded_asset_classes": [],
+      "custom_max_equity_pct": "0.85"
+    },
+    {
+      "client_id": "CLT-002",
+      "name": "Client 002 (Conservative)",
+      "risk_band": "conservative",
+      "horizon_years": "2.4",
+      "liquidity_need_pct": "0.247",
+      "max_settlement_days": 2,
+      "initial_cash": "1574828.20",
+      "initial_holdings": {
+        "QQQ": "3607.882060",
+        "SPY": "3857.208844",
+        "SHY": "7613.109476",
+        "SGOV": "4178.011907"
+      },
+      "excluded_asset_classes": [],
+      "custom_max_equity_pct": null
+    },
+    {
+      "client_id": "CLT-003",
+      "name": "Client 003 (Growth)",
+      "risk_band": "growth",
+      "horizon_years": "9.3",
+      "liquidity_need_pct": "0.082",
+      "max_settlement_days": 3,
+      "initial_cash": "385540.26",
+      "initial_holdings": {
+        "QQQ": "4149.157067",
+        "SPY": "4435.889275",
+        "HYG": "1292.978719",
+        "IEF": "1430.805154",
+        "SHY": "1406.797025",
+        "VCIT": "1466.392071"
+      },
+      "excluded_asset_classes": [],
+      "custom_max_equity_pct": null
+    },
+    {
+      "client_id": "CLT-004",
+      "name": "Client 004 (Moderate)",
+      "risk_band": "moderate",
+      "horizon_years": "9.5",
+      "liquidity_need_pct": "0.146",
+      "max_settlement_days": 2,
+      "initial_cash": "619685.82",
+      "initial_holdings": {
+        "QQQ": "3913.533837",
+        "SPY": "4183.983033",
+        "SHY": "4204.111035",
+        "SGOV": "2585.662333"
+      },
+      "excluded_asset_classes": [],
+      "custom_max_equity_pct": null
+    },
+    {
+      "client_id": "CLT-005",
+      "name": "Client 005 (Ultra_Conservative)",
+      "risk_band": "ultra_conservative",
+      "horizon_years": "1.9",
+      "liquidity_need_pct": "0.21",
+      "max_settlement_days": 1,
+      "initial_cash": "1729996.17",
+      "initial_holdings": {
+        "QQQ": "1305.425271",
+        "SPY": "1395.638166",
+        "SHY": "9641.171378",
+        "SGOV": "7750.117835"
+      },
+      "excluded_asset_classes": [],
+      "custom_max_equity_pct": null
+    },
+    {
+      "client_id": "CLT-006",
+      "name": "Client 006 (Aggressive)",
+      "risk_band": "aggressive",
+      "horizon_years": "21.9",
+      "liquidity_need_pct": "0.068",
+      "max_settlement_days": 3,
+      "initial_cash": "905963.19",
+      "initial_holdings": {
+        "QQQ": "12329.664289",
+        "SPY": "13181.719731",
+        "HYG": "5488.892350",
+        "IEF": "1558.574924",
+        "LQD": "1578.602512",
+        "SHY": "1532.422889",
+        "VCIT": "1597.339725"
+      },
+      "excluded_asset_classes": [],
+      "custom_max_equity_pct": null
+    },
+    {
+      "client_id": "CLT-007",
+      "name": "Client 007 (Conservative)",
+      "risk_band": "conservative",
+      "horizon_years": "5.1",
+      "liquidity_need_pct": "0.145",
+      "max_settlement_days": 2,
+      "initial_cash": "752494.32",
+      "initial_holdings": {
+        "QQQ": "2242.692183",
+        "SPY": "2397.675971",
+        "SHY": "4732.377839",
+        "SGOV": "4835.873178"
+      },
+      "excluded_asset_classes": [],
+      "custom_max_equity_pct": null
+    },
+    {
+      "client_id": "CLT-008",
+      "name": "Client 008 (Growth)",
+      "risk_band": "growth",
+      "horizon_years": "9.5",
+      "liquidity_need_pct": "0.098",
+      "max_settlement_days": 3,
+      "initial_cash": "825122.88",
+      "initial_holdings": {
+        "QQQ": "8150.803597",
+        "SPY": "8714.074129",
+        "HYG": "2539.989550",
+        "IEF": "2585.020570",
+        "SHY": "2541.645338",
+        "VCIT": "2649.315079"
+      },
+      "excluded_asset_classes": [],
+      "custom_max_equity_pct": null
+    },
+    {
+      "client_id": "CLT-009",
+      "name": "Client 009 (Moderate)",
+      "risk_band": "moderate",
+      "horizon_years": "7.3",
+      "liquidity_need_pct": "0.11",
+      "max_settlement_days": 2,
+      "initial_cash": "603429.84",
+      "initial_holdings": {
+        "QQQ": "4135.808573",
+        "SPY": "4421.618317",
+        "SHY": "4442.889517",
+        "SGOV": "3241.191514"
+      },
+      "excluded_asset_classes": [],
+      "custom_max_equity_pct": null
+    },
+    {
+      "client_id": "CLT-010",
+      "name": "Client 010 (Ultra_Conservative)",
+      "risk_band": "ultra_conservative",
+      "horizon_years": "0.8",
+      "liquidity_need_pct": "0.271",
+      "max_settlement_days": 1,
+      "initial_cash": "654797.88",
+      "initial_holdings": {
+        "QQQ": "376.925698",
+        "SPY": "402.973576",
+        "SGOV": "3504.295961"
+      },
+      "excluded_asset_classes": [],
+      "custom_max_equity_pct": null
+    },
+    {
+      "client_id": "CLT-011",
+      "name": "Client 011 (Aggressive)",
+      "risk_band": "aggressive",
+      "horizon_years": "17.7",
+      "liquidity_need_pct": "0.092",
+      "max_settlement_days": 3,
+      "initial_cash": "549684.84",
+      "initial_holdings": {
+        "QQQ": "8953.768746",
+        "SPY": "9572.529096",
+        "HYG": "3986.018729",
+        "IEF": "1402.102391",
+        "LQD": "1420.119317",
+        "SHY": "1378.575879",
+        "VCIT": "1436.975415"
+      },
+      "excluded_asset_classes": [],
+      "custom_max_equity_pct": null
+    },
+    {
+      "client_id": "CLT-012",
+      "name": "Client 012 (Conservative)",
+      "risk_band": "conservative",
+      "horizon_years": "5.3",
+      "liquidity_need_pct": "0.225",
+      "max_settlement_days": 2,
+      "initial_cash": "741431.28",
+      "initial_holdings": {
+        "QQQ": "1875.302276",
+        "SPY": "2004.897168",
+        "SHY": "3957.136427",
+        "SGOV": "2934.481693"
+      },
+      "excluded_asset_classes": [],
+      "custom_max_equity_pct": null
+    },
+    {
+      "client_id": "CLT-013",
+      "name": "Client 013 (Growth)",
+      "risk_band": "growth",
+      "horizon_years": "14.8",
+      "liquidity_need_pct": "0.06",
+      "max_settlement_days": 3,
+      "initial_cash": "106227.72",
+      "initial_holdings": {
+        "QQQ": "2320.510037",
+        "SPY": "2480.871517",
+        "HYG": "723.127625",
+        "IEF": "1164.683232",
+        "SHY": "1145.140484",
+        "VCIT": "1193.651178"
+      },
+      "excluded_asset_classes": [],
+      "custom_max_equity_pct": null
+    },
+    {
+      "client_id": "CLT-014",
+      "name": "Client 014 (Moderate)",
+      "risk_band": "moderate",
+      "horizon_years": "10.5",
+      "liquidity_need_pct": "0.133",
+      "max_settlement_days": 2,
+      "initial_cash": "1053523.38",
+      "initial_holdings": {
+        "QQQ": "6138.778666",
+        "SPY": "6563.005932",
+        "SHY": "6594.578764",
+        "SGOV": "3251.530317"
+      },
+      "excluded_asset_classes": [],
+      "custom_max_equity_pct": "0.50"
+    },
+    {
+      "client_id": "CLT-015",
+      "name": "Client 015 (Ultra_Conservative)",
+      "risk_band": "ultra_conservative",
+      "horizon_years": "1.6",
+      "liquidity_need_pct": "0.285",
+      "max_settlement_days": 1,
+      "initial_cash": "330777.84",
+      "initial_holdings": {
+        "QQQ": "242.271952",
+        "SPY": "259.014431",
+        "SHY": "1789.290789",
+        "SGOV": "1342.389182"
+      },
+      "excluded_asset_classes": [],
+      "custom_max_equity_pct": null
+    },
+    {
+      "client_id": "CLT-016",
+      "name": "Client 016 (Aggressive)",
+      "risk_band": "aggressive",
+      "horizon_years": "20.7",
+      "liquidity_need_pct": "0.074",
+      "max_settlement_days": 3,
+      "initial_cash": "516528.10",
+      "initial_holdings": {
+        "QQQ": "7268.077967",
+        "SPY": "7770.346743",
+        "HYG": "3235.586681",
+        "IEF": "962.521550",
+        "LQD": "974.889890",
+        "SHY": "946.370964",
+        "VCIT": "986.461340"
+      },
+      "excluded_asset_classes": [],
+      "custom_max_equity_pct": null
+    },
+    {
+      "client_id": "CLT-017",
+      "name": "Client 017 (Conservative)",
+      "risk_band": "conservative",
+      "horizon_years": "4.5",
+      "liquidity_need_pct": "0.192",
+      "max_settlement_days": 2,
+      "initial_cash": "1008072.30",
+      "initial_holdings": {
+        "QQQ": "2671.593178",
+        "SPY": "2856.216657",
+        "SHY": "5637.415803",
+        "SGOV": "4655.787035"
+      },
+      "excluded_asset_classes": [],
+      "custom_max_equity_pct": null
+    },
+    {
+      "client_id": "CLT-018",
+      "name": "Client 018 (Growth)",
+      "risk_band": "growth",
+      "horizon_years": "8.3",
+      "liquidity_need_pct": "0.081",
+      "max_settlement_days": 3,
+      "initial_cash": "176111.55",
+      "initial_holdings": {
+        "QQQ": "2477.451577",
+        "SPY": "2648.658679",
+        "HYG": "772.034443",
+        "IEF": "1034.555763",
+        "SHY": "1017.196483",
+        "VCIT": "1060.287185"
+      },
+      "excluded_asset_classes": [
+        "hy_credit"
+      ],
+      "custom_max_equity_pct": null
+    },
+    {
+      "client_id": "CLT-019",
+      "name": "Client 019 (Moderate)",
+      "risk_band": "moderate",
+      "horizon_years": "11.0",
+      "liquidity_need_pct": "0.099",
+      "max_settlement_days": 2,
+      "initial_cash": "93006.90",
+      "initial_holdings": {
+        "QQQ": "639.736276",
+        "SPY": "683.945977",
+        "SHY": "687.236255",
+        "SGOV": "504.913387"
+      },
+      "excluded_asset_classes": [],
+      "custom_max_equity_pct": null
+    },
+    {
+      "client_id": "CLT-020",
+      "name": "Client 020 (Ultra_Conservative)",
+      "risk_band": "ultra_conservative",
+      "horizon_years": "1.2",
+      "liquidity_need_pct": "0.299",
+      "max_settlement_days": 1,
+      "initial_cash": "1601152.96",
+      "initial_holdings": {
+        "QQQ": "887.177814",
+        "SPY": "948.487244",
+        "SGOV": "7654.027014"
+      },
+      "excluded_asset_classes": [],
+      "custom_max_equity_pct": null
+    },
+    {
+      "client_id": "CLT-021",
+      "name": "Client 021 (Aggressive)",
+      "risk_band": "aggressive",
+      "horizon_years": "20.6",
+      "liquidity_need_pct": "0.07",
+      "max_settlement_days": 3,
+      "initial_cash": "502645.90",
+      "initial_holdings": {
+        "QQQ": "10373.698737",
+        "SPY": "11090.584960",
+        "HYG": "4618.139984",
+        "IEF": "1960.003298",
+        "LQD": "1985.189216",
+        "SHY": "1927.115514",
+        "VCIT": "2008.752407"
+      },
+      "excluded_asset_classes": [],
+      "custom_max_equity_pct": null
+    },
+    {
+      "client_id": "CLT-022",
+      "name": "Client 022 (Conservative)",
+      "risk_band": "conservative",
+      "horizon_years": "2.1",
+      "liquidity_need_pct": "0.132",
+      "max_settlement_days": 2,
+      "initial_cash": "1206819.46",
+      "initial_holdings": {
+        "QQQ": "3428.064296",
+        "SPY": "3664.964570",
+        "SHY": "7233.670154",
+        "SGOV": "6832.525224"
+      },
+      "excluded_asset_classes": [],
+      "custom_max_equity_pct": null
+    },
+    {
+      "client_id": "CLT-023",
+      "name": "Client 023 (Growth)",
+      "risk_band": "growth",
+      "horizon_years": "9.6",
+      "liquidity_need_pct": "0.085",
+      "max_settlement_days": 3,
+      "initial_cash": "153245.40",
+      "initial_holdings": {
+        "QQQ": "1811.235950",
+        "SPY": "1936.403466",
+        "HYG": "564.425376",
+        "IEF": "674.749820",
+        "SHY": "663.427887",
+        "VCIT": "691.532166"
+      },
+      "excluded_asset_classes": [],
+      "custom_max_equity_pct": null
+    },
+    {
+      "client_id": "CLT-024",
+      "name": "Client 024 (Moderate)",
+      "risk_band": "moderate",
+      "horizon_years": "8.1",
+      "liquidity_need_pct": "0.11",
+      "max_settlement_days": 2,
+      "initial_cash": "432342.56",
+      "initial_holdings": {
+        "QQQ": "2707.256336",
+        "SPY": "2894.344358",
+        "SHY": "2908.268259",
+        "SGOV": "1752.703367"
+      },
+      "excluded_asset_classes": [],
+      "custom_max_equity_pct": null
+    },
+    {
+      "client_id": "CLT-025",
+      "name": "Client 025 (Ultra_Conservative)",
+      "risk_band": "ultra_conservative",
+      "horizon_years": "1.4",
+      "liquidity_need_pct": "0.213",
+      "max_settlement_days": 1,
+      "initial_cash": "289343.40",
+      "initial_holdings": {
+        "QQQ": "208.599784",
+        "SPY": "223.015309",
+        "SHY": "1540.606199",
+        "SGOV": "1110.789979"
+      },
+      "excluded_asset_classes": [],
+      "custom_max_equity_pct": null
+    },
+    {
+      "client_id": "CLT-026",
+      "name": "Client 026 (Aggressive)",
+      "risk_band": "aggressive",
+      "horizon_years": "23.8",
+      "liquidity_need_pct": "0.085",
+      "max_settlement_days": 3,
+      "initial_cash": "290222.85",
+      "initial_holdings": {
+        "QQQ": "3530.781607",
+        "SPY": "3774.780277",
+        "HYG": "1571.825453",
+        "IEF": "369.390642",
+        "LQD": "374.137289",
+        "SHY": "363.192469",
+        "VCIT": "378.578109"
+      },
+      "excluded_asset_classes": [],
+      "custom_max_equity_pct": null
+    },
+    {
+      "client_id": "CLT-027",
+      "name": "Client 027 (Conservative)",
+      "risk_band": "conservative",
+      "horizon_years": "5.1",
+      "liquidity_need_pct": "0.213",
+      "max_settlement_days": 2,
+      "initial_cash": "837946.74",
+      "initial_holdings": {
+        "QQQ": "2162.214302",
+        "SPY": "2311.636575",
+        "SHY": "4562.558842",
+        "SGOV": "3550.042616"
+      },
+      "excluded_asset_classes": [],
+      "custom_max_equity_pct": "0.25"
+    },
+    {
+      "client_id": "CLT-028",
+      "name": "Client 028 (Growth)",
+      "risk_band": "growth",
+      "horizon_years": "9.0",
+      "liquidity_need_pct": "0.113",
+      "max_settlement_days": 3,
+      "initial_cash": "383217.76",
+      "initial_holdings": {
+        "QQQ": "5058.402351",
+        "SPY": "5407.968985",
+        "HYG": "1576.321765",
+        "IEF": "2033.717676",
+        "SHY": "1999.593004",
+        "VCIT": "2084.300205"
+      },
+      "excluded_asset_classes": [],
+      "custom_max_equity_pct": null
+    },
+    {
+      "client_id": "CLT-029",
+      "name": "Client 029 (Moderate)",
+      "risk_band": "moderate",
+      "horizon_years": "7.1",
+      "liquidity_need_pct": "0.126",
+      "max_settlement_days": 2,
+      "initial_cash": "282876.00",
+      "initial_holdings": {
+        "QQQ": "1646.792600",
+        "SPY": "1760.596071",
+        "SHY": "1769.065819",
+        "SGOV": "869.204143"
+      },
+      "excluded_asset_classes": [],
+      "custom_max_equity_pct": null
+    },
+    {
+      "client_id": "CLT-030",
+      "name": "Client 030 (Ultra_Conservative)",
+      "risk_band": "ultra_conservative",
+      "horizon_years": "2.4",
+      "liquidity_need_pct": "0.308",
+      "max_settlement_days": 1,
+      "initial_cash": "1036021.80",
+      "initial_holdings": {
+        "QQQ": "694.051859",
+        "SPY": "742.015101",
+        "SHY": "5125.895038",
+        "SGOV": "2970.334449"
+      },
+      "excluded_asset_classes": [],
+      "custom_max_equity_pct": null
+    },
+    {
+      "client_id": "CLT-031",
+      "name": "Client 031 (Aggressive)",
+      "risk_band": "aggressive",
+      "horizon_years": "19.6",
+      "liquidity_need_pct": "0.082",
+      "max_settlement_days": 3,
+      "initial_cash": "77894.32",
+      "initial_holdings": {
+        "QQQ": "1265.890297",
+        "SPY": "1353.371083",
+        "HYG": "563.546209",
+        "IEF": "197.781765",
+        "LQD": "200.323248",
+        "SHY": "194.463095",
+        "VCIT": "202.700983"
+      },
+      "excluded_asset_classes": [],
+      "custom_max_equity_pct": null
+    },
+    {
+      "client_id": "CLT-032",
+      "name": "Client 032 (Conservative)",
+      "risk_band": "conservative",
+      "horizon_years": "2.2",
+      "liquidity_need_pct": "0.184",
+      "max_settlement_days": 2,
+      "initial_cash": "584836.06",
+      "initial_holdings": {
+        "QQQ": "1608.090563",
+        "SPY": "1719.219487",
+        "SHY": "3393.284288",
+        "SGOV": "3020.163717"
+      },
+      "excluded_asset_classes": [],
+      "custom_max_equity_pct": null
+    },
+    {
+      "client_id": "CLT-033",
+      "name": "Client 033 (Growth)",
+      "risk_band": "growth",
+      "horizon_years": "9.0",
+      "liquidity_need_pct": "0.091",
+      "max_settlement_days": 3,
+      "initial_cash": "193781.65",
+      "initial_holdings": {
+        "QQQ": "2006.868778",
+        "SPY": "2145.555723",
+        "HYG": "625.389345",
+        "IEF": "667.748980",
+        "SHY": "656.544518",
+        "VCIT": "684.357201"
+      },
+      "excluded_asset_classes": [],
+      "custom_max_equity_pct": null
+    },
+    {
+      "client_id": "CLT-034",
+      "name": "Client 034 (Moderate)",
+      "risk_band": "moderate",
+      "horizon_years": "9.1",
+      "liquidity_need_pct": "0.108",
+      "max_settlement_days": 2,
+      "initial_cash": "724094.16",
+      "initial_holdings": {
+        "QQQ": "5167.455360",
+        "SPY": "5524.558227",
+        "SHY": "5551.135370",
+        "SGOV": "4346.702024"
+      },
+      "excluded_asset_classes": [],
+      "custom_max_equity_pct": null
+    },
+    {
+      "client_id": "CLT-035",
+      "name": "Client 035 (Ultra_Conservative)",
+      "risk_band": "ultra_conservative",
+      "horizon_years": "2.9",
+      "liquidity_need_pct": "0.272",
+      "max_settlement_days": 1,
+      "initial_cash": "1653233.92",
+      "initial_holdings": {
+        "QQQ": "1236.020085",
+        "SPY": "1321.436656",
+        "SHY": "9128.581874",
+        "SGOV": "7188.913162"
+      },
+      "excluded_asset_classes": [],
+      "custom_max_equity_pct": null
+    },
+    {
+      "client_id": "CLT-036",
+      "name": "Client 036 (Aggressive)",
+      "risk_band": "aggressive",
+      "horizon_years": "18.3",
+      "liquidity_need_pct": "0.075",
+      "max_settlement_days": 3,
+      "initial_cash": "769776.78",
+      "initial_holdings": {
+        "QQQ": "11919.456022",
+        "SPY": "12743.163556",
+        "HYG": "5306.276752",
+        "IEF": "1771.495232",
+        "LQD": "1794.258833",
+        "SHY": "1741.770510",
+        "VCIT": "1815.555778"
+      },
+      "excluded_asset_classes": [],
+      "custom_max_equity_pct": null
+    },
+    {
+      "client_id": "CLT-037",
+      "name": "Client 037 (Conservative)",
+      "risk_band": "conservative",
+      "horizon_years": "3.9",
+      "liquidity_need_pct": "0.155",
+      "max_settlement_days": 2,
+      "initial_cash": "595751.86",
+      "initial_holdings": {
+        "QQQ": "1616.054520",
+        "SPY": "1727.733802",
+        "SHY": "3410.089293",
+        "SGOV": "2956.381684"
+      },
+      "excluded_asset_classes": [],
+      "custom_max_equity_pct": null
+    },
+    {
+      "client_id": "CLT-038",
+      "name": "Client 038 (Growth)",
+      "risk_band": "growth",
+      "horizon_years": "12.4",
+      "liquidity_need_pct": "0.052",
+      "max_settlement_days": 3,
+      "initial_cash": "714917.08",
+      "initial_holdings": {
+        "QQQ": "9023.050335",
+        "SPY": "9646.598468",
+        "HYG": "2811.802946",
+        "IEF": "3523.267941",
+        "SHY": "3464.149431",
+        "VCIT": "3610.898494"
+      },
+      "excluded_asset_classes": [],
+      "custom_max_equity_pct": null
+    },
+    {
+      "client_id": "CLT-039",
+      "name": "Client 039 (Moderate)",
+      "risk_band": "moderate",
+      "horizon_years": "6.0",
+      "liquidity_need_pct": "0.124",
+      "max_settlement_days": 2,
+      "initial_cash": "176450.58",
+      "initial_holdings": {
+        "QQQ": "1066.995578",
+        "SPY": "1140.731519",
+        "SHY": "1146.219267",
+        "SGOV": "630.772287"
+      },
+      "excluded_asset_classes": [],
+      "custom_max_equity_pct": null
+    },
+    {
+      "client_id": "CLT-040",
+      "name": "Client 040 (Ultra_Conservative)",
+      "risk_band": "ultra_conservative",
+      "horizon_years": "1.2",
+      "liquidity_need_pct": "0.299",
+      "max_settlement_days": 1,
+      "initial_cash": "2072314.00",
+      "initial_holdings": {
+        "QQQ": "1149.883604",
+        "SPY": "1229.347615",
+        "SGOV": "9949.807598"
+      },
+      "excluded_asset_classes": [],
+      "custom_max_equity_pct": null
+    },
+    {
+      "client_id": "CLT-041",
+      "name": "Client 041 (Aggressive)",
+      "risk_band": "aggressive",
+      "horizon_years": "13.4",
+      "liquidity_need_pct": "0.096",
+      "max_settlement_days": 3,
+      "initial_cash": "163726.89",
+      "initial_holdings": {
+        "QQQ": "3085.589967",
+        "SPY": "3298.823163",
+        "HYG": "1373.636035",
+        "IEF": "547.462178",
+        "LQD": "554.497032",
+        "SHY": "538.276062",
+        "VCIT": "561.078631"
+      },
+      "excluded_asset_classes": [],
+      "custom_max_equity_pct": null
+    },
+    {
+      "client_id": "CLT-042",
+      "name": "Client 042 (Conservative)",
+      "risk_band": "conservative",
+      "horizon_years": "4.2",
+      "liquidity_need_pct": "0.168",
+      "max_settlement_days": 2,
+      "initial_cash": "1541058.84",
+      "initial_holdings": {
+        "QQQ": "3926.230759",
+        "SPY": "4197.557391",
+        "SHY": "8284.867437",
+        "SGOV": "6255.003933"
+      },
+      "excluded_asset_classes": [],
+      "custom_max_equity_pct": null
+    },
+    {
+      "client_id": "CLT-043",
+      "name": "Client 043 (Growth)",
+      "risk_band": "growth",
+      "horizon_years": "11.2",
+      "liquidity_need_pct": "0.117",
+      "max_settlement_days": 3,
+      "initial_cash": "297662.55",
+      "initial_holdings": {
+        "QQQ": "3294.321409",
+        "SPY": "3521.979228",
+        "HYG": "1026.591042",
+        "IEF": "1164.207680",
+        "SHY": "1144.672912",
+        "VCIT": "1193.163798"
+      },
+      "excluded_asset_classes": [],
+      "custom_max_equity_pct": null
+    },
+    {
+      "client_id": "CLT-044",
+      "name": "Client 044 (Moderate)",
+      "risk_band": "moderate",
+      "horizon_years": "6.8",
+      "liquidity_need_pct": "0.155",
+      "max_settlement_days": 2,
+      "initial_cash": "239975.58",
+      "initial_holdings": {
+        "QQQ": "1543.435808",
+        "SPY": "1650.096691",
+        "SHY": "1658.034856",
+        "SGOV": "1063.624787"
+      },
+      "excluded_asset_classes": [],
+      "custom_max_equity_pct": null
+    },
+    {
+      "client_id": "CLT-045",
+      "name": "Client 045 (Ultra_Conservative)",
+      "risk_band": "ultra_conservative",
+      "horizon_years": "1.6",
+      "liquidity_need_pct": "0.349",
+      "max_settlement_days": 1,
+      "initial_cash": "2224653.31",
+      "initial_holdings": {
+        "QQQ": "1404.415858",
+        "SPY": "1501.469610",
+        "SHY": "10372.262799",
+        "SGOV": "4740.593026"
+      },
+      "excluded_asset_classes": [],
+      "custom_max_equity_pct": null
+    },
+    {
+      "client_id": "CLT-046",
+      "name": "Client 046 (Aggressive)",
+      "risk_band": "aggressive",
+      "horizon_years": "23.6",
+      "liquidity_need_pct": "0.095",
+      "max_settlement_days": 3,
+      "initial_cash": "418700.94",
+      "initial_holdings": {
+        "QQQ": "6688.877437",
+        "SPY": "7151.119902",
+        "HYG": "2977.739485",
+        "IEF": "1027.292050",
+        "LQD": "1040.492687",
+        "SHY": "1010.054651",
+        "VCIT": "1052.842809"
+      },
+      "excluded_asset_classes": [],
+      "custom_max_equity_pct": null
+    },
+    {
+      "client_id": "CLT-047",
+      "name": "Client 047 (Conservative)",
+      "risk_band": "conservative",
+      "horizon_years": "5.1",
+      "liquidity_need_pct": "0.206",
+      "max_settlement_days": 2,
+      "initial_cash": "676150.08",
+      "initial_holdings": {
+        "QQQ": "1811.171465",
+        "SPY": "1936.334524",
+        "SHY": "3821.811914",
+        "SGOV": "3228.157646"
+      },
+      "excluded_asset_classes": [],
+      "custom_max_equity_pct": null
+    },
+    {
+      "client_id": "CLT-048",
+      "name": "Client 048 (Growth)",
+      "risk_band": "growth",
+      "horizon_years": "15.5",
+      "liquidity_need_pct": "0.068",
+      "max_settlement_days": 3,
+      "initial_cash": "599718.84",
+      "initial_holdings": {
+        "QQQ": "10205.794665",
+        "SPY": "10911.077687",
+        "HYG": "3180.374977",
+        "IEF": "4681.130937",
+        "SHY": "4602.584118",
+        "VCIT": "4797.559803"
+      },
+      "excluded_asset_classes": [],
+      "custom_max_equity_pct": null
+    },
+    {
+      "client_id": "CLT-049",
+      "name": "Client 049 (Moderate)",
+      "risk_band": "moderate",
+      "horizon_years": "5.9",
+      "liquidity_need_pct": "0.146",
+      "max_settlement_days": 2,
+      "initial_cash": "226969.29",
+      "initial_holdings": {
+        "QQQ": "1447.187197",
+        "SPY": "1547.196711",
+        "SHY": "1554.639852",
+        "SGOV": "977.619564"
+      },
+      "excluded_asset_classes": [],
+      "custom_max_equity_pct": null
+    },
+    {
+      "client_id": "CLT-050",
+      "name": "Client 050 (Ultra_Conservative)",
+      "risk_band": "ultra_conservative",
+      "horizon_years": "2.0",
+      "liquidity_need_pct": "0.331",
+      "max_settlement_days": 1,
+      "initial_cash": "487396.04",
+      "initial_holdings": {
+        "QQQ": "329.805619",
+        "SPY": "352.597211",
+        "SHY": "2435.767537",
+        "SGOV": "1460.237452"
+      },
+      "excluded_asset_classes": [],
+      "custom_max_equity_pct": null
+    }
+  ]
+}
