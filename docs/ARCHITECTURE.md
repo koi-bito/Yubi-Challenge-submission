@@ -1,17 +1,17 @@
 # System Architecture
 
 ## Overview
-A deterministic four-agent portfolio management system orchestrated via `LangGraph` `StateGraph` (`src/agents/pipeline.py`) that manages 50 diverse client accounts across a 10-asset multi-class universe over a 504-trading-day (2-year) horizon.
+A deterministic four-agent portfolio management system orchestrated via a pure-Python typed finite-state pipeline (`_execute_state_machine` in `src/agents/pipeline.py`) that manages 50 diverse client accounts across a 10-asset multi-class universe over a 504-trading-day (2-year) horizon.
 
 ```
 Tick t Start
    │
    ├─► PortfolioLedger.advance_settlements(t)      [Settled cash + T+N receivables]
-   ├─► ResearchAgent.compute_market_signals(<= t)  [Anti-lookahead EWMA vol, momentum, stress regime]
+   ├─► ResearchAgent.compute_market_signals(<= t)  [Anti-lookahead EWMA vol, shrunk cov, stress regime]
    │
    ▼  Tick-Barrier Parallel Dispatch (Warm ProcessPoolExecutor over 50 client shards)
 ┌────────────────────────────────────────────────────────────────────────────┐
-│  Per-Client LangGraph StateGraph                                           │
+│  Per-Client Deterministic State Machine                                    │
 │                                                                            │
 │  [drift_enrich] ──► [construction] ◄─────── (retry <= max_retries) ───────┐│
 │                          │                                                ││
@@ -35,7 +35,7 @@ PortfolioLedger.execute_batch()
 - **`src/clients/`**: Dynamic `ClientProfile` (`risk_band` intentionally an open `str` so unseen bands load via `--rules`) and immutable `AccountState` tracking `settled_cash`, `pending_receivables`, `cost_basis`, and `realized_pnl`.
 - **`src/compliance/`**: Pure-function rule engine (`detect_drift`, `validate_batch`) driven by YAML/JSON config (`RuleSet`) with Tier 0/1/2 hierarchy, atomic batch projection, and breach-reducing sell allowance.
 - **`src/market/`**: Wide/tidy CSV loader handling `NaN`/zero-price halts and duplicate dates, anti-lookahead `SimulationClock`, and correlated Student-t GARCH(1,1) synthetic scenario generator.
-- **`src/agents/`**: Cross-sectional `ResearchAgent`, constrained risk-budgeted simplex projection optimizer (`optimizer.py`), LangGraph `StateGraph` (`pipeline.py`), and optional off-by-default `llm_adapter.py`.
+- **`src/agents/`**: Cross-sectional `ResearchAgent` (EWMA vol & shrunk covariance, zero momentum tilt), constrained inverse-vol Dykstra simplex projection optimizer (`optimizer.py`) with spread-scaled tolerance bands, min-trade thresholds, cash sweeps, and batch netting, deterministic finite-state pipeline (`pipeline.py`), and optional off-by-default `llm_adapter.py`.
 - **`src/ledger/`**: Single-writer `PortfolioLedger` backed by SQLite WAL (`audit_events`, `idempotency_keys`, `checkpoints`) and JSONL audit log.
 - **`src/sim/`**: Tick-barrier coordinator (`runner.py`), benchmark metrics & baseline simulator (`metrics.py`), simulation CLI (`cli.py`), and live audit inspector (`audit_cli.py`).
 

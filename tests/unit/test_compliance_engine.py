@@ -326,3 +326,45 @@ def test_compliance_evaluation_set(
     )
     verdict = validate_batch(client, state, batch, flat_prices, universe, eval_rules)
     assert verdict.allowed is expected_allow, f"{case_name}: got {verdict}"
+
+
+def test_detect_drift_exact_boundaries(
+    universe: AssetUniverse,
+    rules: RuleSet,
+    flat_prices: dict[str, Decimal | None],
+) -> None:
+    """Verify zero settled cash, exact equity cap, and zero-qty holdings boundaries."""
+    from clients.models import ZERO
+
+    client = _make_client(
+        client_id="BND-01",
+        risk_band="moderate",
+        horizon_years="10.0",
+        liquidity_need_pct="0.08",
+        max_settlement_days=2,
+        initial_cash="0.00",
+        initial_holdings={"SGOV": Decimal("450"), "SPY": Decimal("275"), "QQQ": Decimal("275")},
+    )
+    # Explicit zero-qty entry in holdings alongside exact 0.00 settled_cash and 55.00% equity
+    state = AccountState(
+        client_id=client.client_id,
+        tick=1,
+        settled_cash=ZERO,
+        holdings={
+            "SGOV": Decimal("450"),
+            "SPY": Decimal("275"),
+            "QQQ": Decimal("275"),
+            "IEF": ZERO,
+        },
+        cost_basis={
+            "SGOV": Decimal("45000"),
+            "SPY": Decimal("27500"),
+            "QQQ": Decimal("27500"),
+        },
+        initial_capital=Decimal("100000.00"),
+        last_known_prices={t: Decimal("100.00") for t in universe.tickers()},
+    )
+    drift = detect_drift(client, state, flat_prices, universe, rules)
+    assert drift.is_compliant
+    assert drift.violations == ()
+    assert "IEF" not in drift.metrics.asset_weights

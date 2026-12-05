@@ -1,35 +1,31 @@
 # Testing & Invariant Verification Report
 
-## Automated Test Suite (`uv run pytest -v`)
-**Result:** `27 passed in 123.33s` (0 failed, 0 warnings), verified after final code edit, alongside `ruff format --check`, `ruff check`, and `mypy --strict` (`Success: no issues found in 38 source files`).
+## Automated Test Suite & Quality Gates (`uv run pytest -v`)
+- **Collection Scope:** `248` tests (`36` unit/property, `2` full-horizon invariants, `210` adversarial/fuzz/parallel/crash-resume) verified alongside `uv run ruff check src tests scripts`, `uv run ruff format --check src tests scripts`, and `uv run mypy src tests scripts` (`54 source files`).
 
-### 1. Unit Tests (`tests/unit/`) — 20 tests
-- `test_atomic_batch_blocks_joint_cash_overdraw`: Proves two buys (`$6k + $6k`) individually valid against `$8k` cash are rejected jointly (`R01_NO_NEGATIVE_CASH`).
-- `test_passive_drift_flags_and_blocks_hold`: Proves equity rally pushing weight to `>55%` with zero trades triggers `detect_drift` and blocks `HOLD` (`R_DRIFT_UNREMEDIATED`).
-- `test_breach_reducing_sell_is_allowed` & `test_breach_reducing_sell_cannot_open_new_violation`: Proves de-risking sells (`35% -> 30%` vs `28%` cap) are allowed while pairing them with an ineligible buy is still blocked.
-- `test_tier1_remediation_supersedes_tier2_turnover_cap`: Proves Tier 1 remediation (>15% turnover) overrides Tier 2 `R10` cap, while >15% discretionary churn is blocked.
-- `test_fail_closed_on_compliance_exception`: Proves unexpected exception inside `ComplianceGate` emits zero trades and `FAIL_CLOSED_BLOCK`.
-- `test_halted_ticker_blocks_trades`: Proves `None`/halted price fails `R03_ZERO_PRICE_HALT_GUARD`.
-- `test_compliance_evaluation_set` (12 parametrized cases): `12/12` pass (`0` wrongly-allowed, `0` wrongly-blocked).
-- `test_ledger_conservation_and_idempotency`: Proves `NAV conservation == 0.00` across `T+1` settlement cycle and duplicate idempotency key rejection.
+### 1. Unit & Stateful Property Tests (`tests/unit/`) — 36 tests
+- **Compliance & Boundary Coverage (`test_compliance_engine.py`, 20 tests):** Atomic multi-order cash checks (`R01`), passive drift detection & `HOLD` blocking (`R_DRIFT_UNREMEDIATED`), breach-reducing sell allowance vs. ineligible pairing, Tier 1 remediation overriding Tier 2 turnover cap, `FAIL_CLOSED_BLOCK` on exception, `R03` halted-ticker blocking, exact drift tolerance boundary checks (`test_detect_drift_exact_boundaries`), and 12 parametrized evaluation cases (`12/12`).
+- **Ledger Stateful Reference Model (`test_stateful_ledger.py`, `LedgerReferenceMachine`):** Hypothesis `RuleBasedStateMachine` executing 80 random sequences of up to 35 interleaved `propose`, `approve`, `fill`, `advance_settlements`, `crash`, and `resume` transitions checked step-by-step against an independent `Decimal` cash/position reference model.
+- **Quantitative & Harness Correctness:** `test_evaluation_and_ic.py` (4 tests: CRN identical market paths, held-out guard `assert_seeds_allowed`, Student-$t$ CDF/CI, `market_data_from_dataframe` CSV parity), `test_cost_reduction.py` (3 tests: fungible `T0` + same-ticker netting, cash sweep, micro-trade suppression), `test_vol_targeting.py` (3 tests: EWMA covariance PSD/anti-lookahead, `class_inv_vol`, `target_vol_mult` clipping inside suitability caps), and `test_stats_suite.py` (4 tests: JK-Memmel, Ledoit-Wolf HAC & studentized bootstrap, Politis-Romano stationary bootstrap, Bailey-López de Prado DSR, and return-permutation null preservation).
 
-### 2. Invariant Suite (`tests/invariant/`) — 2 tests
+### 2. Full-Horizon Invariant Suite (`tests/invariant/`) — 2 tests
 - `test_two_year_fifty_client_zero_breaches_and_conservation`: Full `50` clients × `504` ticks (`25,200` client-ticks) completes with `0` active breaches, `0` unresolved drift breaches, `0` double-fills, and `max_conservation_error == 0`.
 - `test_mid_run_compliance_exception_executes_zero_trades`: Fault injection at tick 50 halts all 10 client executions cleanly with zero `EXECUTED` records.
 
-### 3. Adversarial & Override Suite (`tests/adversarial/`) — 5 tests
-- `test_adversarial_crash_and_rate_shock_zero_breaches`: Full 2-year stress runs on `adversarial_crash.csv` and `adversarial_rate_shock.csv` yield `0` breaches and `0.00` conservation error.
-- `test_unseen_override_tickers_and_sixth_risk_band`: Runtime injection of unseen tickers (`BIL`, `AGG`, `NVDA`) and an unseen 6th risk band (`barbell_income`) finishes with `0` breaches.
-- `test_malformed_market_data_with_halts_and_duplicates`: Verifies graceful handling of `NaN` halts, `0.0` prices, duplicate dates, and unparseable date rows.
-- `test_parallel_workers_parity_and_checkpoint_resume`: Verifies exact state parity between `workers=1` and `workers=2`, plus bit-for-bit identical recovery after killing at tick 60 (`checkpoint_every=25`) and resuming to tick 100.
-- `test_duplicate_tick_dispatch_never_double_fills`: Verifies duplicate commit attempts produce zero double-fills.
+### 3. Adversarial, Concurrency & Crash-Recovery Suite (`tests/adversarial/`) — 210 tests
+- **Overrides, Stress Regimes & Schema Fuzz (`test_adversarial_and_overrides.py`, `test_config_fuzz.py`):** 200 config-fuzz tests plus full 2-year stress runs on `adversarial_crash.csv` and `adversarial_rate_shock.csv`, unseen runtime tickers (`BIL`, `AGG`, `NVDA`) + 6th risk band (`barbell_income`), malformed CSV (`NaN` halts, `0.0` prices, duplicate/unparseable dates), and duplicate dispatch idempotency.
+- **Workers=4 Parity, SIGKILL Crash-Resume & Contradictory Profiles (`test_crash_resume_hash.py`, `test_phase5_verification.py`):** Exact bit-for-bit final state/NAV parity between `workers=1` and `workers=4` across 50 clients; live subprocess SIGKILL mid-run at `--workers 4` (`checkpoint_every=25`) resuming with bit-for-bit identical checkpoint hash; contradictory all-excluded / zero-equity profiles (`0` breaches); and stale `{run_id}.db` reset verification on `resume=False` re-runs (`0` `DUPLICATE_SKIPPED` rows).
 
-### 4. Production Docker & Offline Verification
-- Built clean `--no-cache` image `yubi-pms:submission` (`python:3.13.3-slim-bookworm` + `uv:0.13.10`, 230 MB content size) installing 44 pinned runtime dependencies from `uv.lock` with `--no-dev --no-editable`.
-- Confirmed dev/test tools and external data scrapers are absent inside the container (`--no-dev`).
-- Verified two back-to-back offline (`--network none`) 50-account × 504-tick container runs (`20.81s` and `19.52s`, identical `Ret=6.08%`, `Sharpe=0.428`, `MaxDD=-2.48%`, `0` breaches, `0` double-fills, `0` conservation error, exit code `0`).
-- Verified offline `--market-data /app/data/adversarial_crash.csv` override inside Docker (`18.97s`, `Ret=+3.82%` / `MaxDD=-10.14%` vs. `-1.58%` / `-21.49%` Suitability BH and `-7.69%` / `-37.47%` Equal-Weight BH, `0` breaches).
+### 4. AST Mutation Testing (`scripts/mutation_test.py`)
+- Executed programmatic behavioral AST mutation (`outputs/diagnostics/phase5_mutation_report.json`) across `src/compliance/engine.py` and `src/ledger/store.py`: **`257 / 257` mutants killed (100.00% mutation score, `0` survivors)** — `210/210` in `src/compliance/engine.py` and `47/47` in `src/ledger/store.py`.
+
+### 5. Supply Chain & Reproducible Offline Docker Verification
+- **Dependency Audit & SBOM:** `LangGraph` pruned; runtime production environment holds **11 pinned dependencies** (`outputs/prod-requirements.txt`), CycloneDX SBOM committed at `sbom.cdx.json`, and `pip-audit-report.json` reports **0 known vulnerabilities**.
+- **Reproducible Double Build:** Two clean `--no-cache` builds of digest-pinned `Dockerfile` (`python:3.13.3-slim-bookworm` + `uv:0.13.10`, `--provenance=false`, `rewrite-timestamp=true`, `SOURCE_DATE_EPOCH=1735689600`) produced bit-for-bit identical image digests: `sha256:130228a7455911ab82cbe8c4ee11694f4183c892a83216a7d8695652d848edf8`.
+- **Offline Container Verification (`--network none`):**
+  - Default bundled dataset (`sample_market.csv`): `12.91s` (`1951.4/s`), `p50=0.184 ms`, `p99=0.485 ms`, `Ret=7.31%`, `Sharpe=0.645`, `MaxDD=-2.80%`, `FeeDrag=0.048%`, `VetoRate=0.00%`, `ActiveBreaches=0`, `DoubleFills=0`, `MaxConservationErr=0`, `PASS=True`.
+  - Adversarial crash override (`--market-data /app/data/adversarial_crash.csv`): `12.16s` (`2071.8/s`), `Ret=1.60%`, `Sharpe=-0.119`, `MaxDD=-16.06%` (vs. `-1.58% / -21.49%` Suitability BH and `-7.69% / -37.47%` Equal-Weight BH), `FeeDrag=0.062%`, `PASS=True`.
 
 ## Explicitly Not Tested
-- Live network calls to `--llm-mode ollama` or external `--llm-mode api` endpoints (optional adapters intentionally excluded from deterministic CI/evaluation path).
-- Full `10x` (500-client) cluster-scale load testing (analyzed theoretically and from single-node profiling in `PERFORMANCE.md` and `SUBMISSION.md §7`).
+- Live network calls to `--llm-mode ollama` or external `--llm-mode api` endpoints (optional adapters intentionally excluded from deterministic CI and the 11-dependency runtime image).
+- Full `10x` (500-client) cluster-scale load testing (analyzed from single-node profiling in `docs/PERFORMANCE.md` and `LIMITATIONS.md`).

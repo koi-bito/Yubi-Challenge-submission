@@ -1,15 +1,17 @@
-"""LangGraph StateGraph orchestrating Drift -> Construction -> Compliance Gate -> Execution."""
+"""Deterministic finite-state pipeline orchestrating Drift -> Construction -> Compliance -> Exec."""
 
 from __future__ import annotations
 
 import uuid
 from collections.abc import Mapping
 from decimal import Decimal
-from typing import Any, TypedDict
+from typing import Any, TypedDict, cast
 
-from langgraph.graph import END, START, StateGraph
-
-from agents.optimizer import build_minimal_remediation_batch, propose_portfolio_batch
+from agents.optimizer import (
+    OptimizerConfig,
+    build_minimal_remediation_batch,
+    propose_portfolio_batch,
+)
 from agents.research import MarketSignals
 from assets.models import AssetUniverse
 from clients.models import ZERO, AccountState, ClientProfile
@@ -20,7 +22,7 @@ from ledger.models import AuditRecord
 
 
 class ClientTickState(TypedDict):
-    """Typed state flowing through the per-client LangGraph pipeline on tick t."""
+    """Typed state flowing through the per-client tick state machine."""
 
     client: ClientProfile
     account_state: AccountState
@@ -33,6 +35,7 @@ class ClientTickState(TypedDict):
     run_id: str
     max_retries: int
     simulate_compliance_error: bool
+    optimizer_config: OptimizerConfig
 
     drift_report: DriftReport | None
     proposed_batch: ProposedBatch | None
@@ -75,6 +78,8 @@ def _construction_node(state: ClientTickState) -> dict[str, Any]:
         assets=state["assets"],
         rules=state["rules"],
         attempt=next_attempt,
+        config=state["optimizer_config"],
+        signals_cov=signals.asset_cov,
     )
     return {
         "proposed_batch": batch,
@@ -228,36 +233,32 @@ def _route_after_compliance(state: ClientTickState) -> str:
     return "fallback_remediation"
 
 
-def build_client_graph() -> Any:
-    """Compile the LangGraph StateGraph with bounded retry and veto gate."""
-    builder: StateGraph[ClientTickState] = StateGraph(ClientTickState)
-    builder.add_node("drift_enrich", _drift_enrich_node)
-    builder.add_node("construction", _construction_node)
-    builder.add_node("compliance_gate", _compliance_gate_node)
-    builder.add_node("fallback_remediation", _fallback_remediation_node)
-    builder.add_node("execution_prepare", _execution_prepare_node)
-    builder.add_node("fail_closed_halt", _fail_closed_halt_node)
+def _execute_state_machine(init_state: ClientTickState) -> ClientTickState:
+    """Execute deterministic Drift -> Construction -> Compliance Gate -> Execution transitions."""
+    state: dict[str, Any] = dict(init_state)
+    state.update(_drift_enrich_node(cast(ClientTickState, state)))
+    next_node = "construction"
 
-    builder.add_edge(START, "drift_enrich")
-    builder.add_edge("drift_enrich", "construction")
-    builder.add_edge("construction", "compliance_gate")
-    builder.add_conditional_edges(
-        "compliance_gate",
-        _route_after_compliance,
-        {
-            "execution_prepare": "execution_prepare",
-            "construction": "construction",
-            "fallback_remediation": "fallback_remediation",
-            "fail_closed_halt": "fail_closed_halt",
-        },
-    )
-    builder.add_edge("fallback_remediation", "compliance_gate")
-    builder.add_edge("execution_prepare", END)
-    builder.add_edge("fail_closed_halt", END)
-    return builder.compile()
+    while True:
+        if next_node == "construction":
+            state.update(_construction_node(cast(ClientTickState, state)))
+            state.update(_compliance_gate_node(cast(ClientTickState, state)))
+            next_node = _route_after_compliance(cast(ClientTickState, state))
+        elif next_node == "fallback_remediation":
+            state.update(_fallback_remediation_node(cast(ClientTickState, state)))
+            state.update(_compliance_gate_node(cast(ClientTickState, state)))
+            next_node = _route_after_compliance(cast(ClientTickState, state))
+        elif next_node == "execution_prepare":
+            state.update(_execution_prepare_node(cast(ClientTickState, state)))
+            break
+        elif next_node == "fail_closed_halt":
+            state.update(_fail_closed_halt_node(cast(ClientTickState, state)))
+            break
+        else:  # pragma: no cover - defensive fail-closed guard
+            state.update(_fail_closed_halt_node(cast(ClientTickState, state)))
+            break
 
-
-_COMPILED_GRAPH = build_client_graph()
+    return cast(ClientTickState, state)
 
 
 def run_client_tick_pipeline(
@@ -272,8 +273,9 @@ def run_client_tick_pipeline(
     run_id: str,
     max_retries: int = 2,
     simulate_compliance_error: bool = False,
+    optimizer_config: OptimizerConfig | None = None,
 ) -> tuple[ProposedBatch, list[AuditRecord], str | None, DriftReport]:
-    """Invoke compiled LangGraph pipeline for one client on tick t."""
+    """Run deterministic per-client tick pipeline for tick t."""
     init_state: ClientTickState = {
         "client": client,
         "account_state": account_state,
@@ -286,6 +288,7 @@ def run_client_tick_pipeline(
         "run_id": run_id,
         "max_retries": max_retries,
         "simulate_compliance_error": simulate_compliance_error,
+        "optimizer_config": optimizer_config or OptimizerConfig(),
         "drift_report": None,
         "proposed_batch": None,
         "verdict": None,
@@ -297,9 +300,11 @@ def run_client_tick_pipeline(
         "final_outcome_override": None,
         "max_projection_residual": 0.0,
     }
-    final_state: dict[str, Any] = _COMPILED_GRAPH.invoke(init_state)
-    final_batch: ProposedBatch = final_state["final_batch"]
+    final_state = _execute_state_machine(init_state)
+    final_batch = final_state["final_batch"]
+    assert final_batch is not None
     audit_records: list[AuditRecord] = final_state["audit_records"]
     outcome_override: str | None = final_state["final_outcome_override"]
-    drift_report: DriftReport = final_state["drift_report"]
+    drift_report = final_state["drift_report"]
+    assert drift_report is not None
     return (final_batch, audit_records, outcome_override, drift_report)

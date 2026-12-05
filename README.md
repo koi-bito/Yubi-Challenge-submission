@@ -6,21 +6,22 @@ A deterministic, multi-agent portfolio management system orchestrating **Researc
 
 ## Architecture & Execution Flow
 
-1. **Research Agent (`src/agents/research.py`)**: Computes anti-lookahead cross-asset EWMA volatility, 15d/60d momentum, and volatility-stress regime scaling once per tick on strictly past-and-current data (`<= tick`).
+1. **Research Agent (`src/agents/research.py`)**: Computes anti-lookahead cross-asset EWMA volatility, shrunk PSD-projected EWMA covariance matrices, and volatility-stress regime scaling once per tick on strictly past-and-current data (`<= tick`).
 2. **Pre-Construction Drift Enricher (`src/compliance/engine.py`)**: Evaluates mark-to-market holdings at tick start (`detect_drift`), flagging any passive breach from market movement and injecting `RemediationConstraints` before Construction runs.
-3. **Portfolio Construction Agent (`src/agents/optimizer.py`)**: Solves a constrained risk-budgeted target-weight projection onto each client's suitability polytope (`Dykstra` cyclic projection), sizing quantized `Decimal` share batches inside daily turnover and settled-cash limits.
-4. **Fail-Closed Compliance Gate (`src/agents/pipeline.py`)**: Validates the **atomic per-client tick batch** against declarative Tier 0 (solvency), Tier 1 (suitability), and Tier 2 (turnover) rules inside a LangGraph `StateGraph`. Any unhandled exception halts execution (`FAIL_CLOSED_BLOCK`). Blocked batches retry up to `max_retries=2`, then route to a deterministic remediation/hold fallback.
+3. **Portfolio Construction Agent (`src/agents/optimizer.py`)**: Allocates via EWMA inverse-volatility weights projected onto each client's suitability polytope (`Dykstra` cyclic projection), using spread-scaled no-trade tolerance bands (`6%`), post-scaling minimum trade thresholds (`0.75%`), batch order netting, and on-demand `T0` T-bill cash sweeps, sizing quantized `Decimal` share batches inside daily turnover and settled-cash limits.
+4. **Fail-Closed Compliance Gate (`src/agents/pipeline.py`)**: Validates the **atomic per-client tick batch** against declarative Tier 0 (solvency), Tier 1 (suitability), and Tier 2 (turnover) rules inside a deterministic typed Python finite-state pipeline (`_execute_state_machine`; 11 pinned production dependencies). Any unhandled exception halts execution (`FAIL_CLOSED_BLOCK`). Blocked batches retry up to `max_retries=2`, then route to a deterministic remediation/hold fallback.
 5. **Single-Coordinator Ledger (`src/ledger/store.py`, `src/sim/runner.py`)**: A warm `ProcessPoolExecutor` computes stateless client proposals in parallel behind a tick barrier; a single coordinator commits fills to SQLite WAL (`audit_events`, `idempotency_keys`, `checkpoints`) using `(run_id, tick, client_id, seq, side, ticker)` idempotency keys and verifying exact `Decimal` ledger conservation (`NAV == settled_cash + pending_receivables + sum(qty * price)`).
 
 ---
 
 ## One-Command Execution
 
-Runs the **full 50-account × 504-tick simulation** offline on the bundled dataset (`data/`), requiring **zero API keys and zero network calls**, completing in **~20s** in Docker (well under the 3-minute limit). Exits `0` **only if** all runtime invariants hold (`ActiveBreaches == 0`, `UnresolvedDrift == 0`, `DoubleFills == 0`, `MaxConservationErr == 0`).
+Runs the **full 50-account × 504-tick simulation** offline on the bundled dataset (`data/`), requiring **zero API keys and zero network calls**, completing in **~12s** in Docker (well under the 3-minute limit). Exits `0` **only if** all runtime invariants hold (`ActiveBreaches == 0`, `UnresolvedDrift == 0`, `DoubleFills == 0`, `MaxConservationErr == 0`).
 
 ```bash
-docker build -t yubi-pms:submission .
-docker run --rm yubi-pms:submission
+# Reproducible timestamped image build (see Makefile / Dockerfile)
+make build
+docker run --rm --network none yubi-pms:submission
 ```
 
 Local run without Docker:
@@ -63,30 +64,35 @@ Optional LLM mode (`--llm-mode api`) reads `LLM_API_KEY`, `LLM_API_URL`, and `LL
 # Query blocked or executed trades from persisted SQLite audit log
 uv run python -m sim.audit_cli --db outputs/yubi-sim.db --verdict BLOCK --limit 20
 
-# Run full unit, invariant, and adversarial test suites + strict quality gates
+# Run full unit, invariant, stateful property, and adversarial suites + strict quality gates
 uv run ruff check src tests scripts
+uv run ruff format --check src tests scripts
 uv run mypy src tests scripts
 uv run pytest -v
 
-# Reproduce 5-seed benchmark suite
-uv run python scripts/benchmark.py
+# Reproduce empirical evaluation & verification suites (explicit seed scopes)
+uv run python scripts/benchmark.py           # 5-seed runtime & financial check (42,101,202,303,404)
+uv run python scripts/phase4_stats_suite.py  # 30 dev seeds (1..30) statistical suite & null tests
+uv run python scripts/mutation_test.py       # 257 AST mutants across compliance & ledger
+uv run python scripts/phase7_holdout_freeze.py  # 30 held-out seeds (1000..1029) headline check
 ```
 
 ---
 
-## Sample Observed Output (`docker run --rm --network none yubi-pms:submission`)
+## Sample Observed Output (`docker run --rm --network none yubi-pms:submission`, bundled `sample_market.csv`)
 
 ```text
 === Yubi Autonomous Portfolio Management System (Problem 5) ===
 Run ID          : yubi-sim
 Clients / Ticks : 50 accounts x 504 ticks
-Wall Time       : 19.50s (1292.3 client-ticks/s)
-Latency (ms)    : p50=1.074 | p95=1.653 | p99=1.932
-System Perf     : Ret=6.08% | Sharpe=0.428 | Sortino=0.665 | MaxDD=-2.48% | Calmar=3.047
+Wall Time       : 12.18s (2069.7 client-ticks/s)
+Latency (ms)    : p50=0.179 | p95=0.381 | p99=0.481
+System Perf     : Ret=7.31% | Sharpe=0.645 | Sortino=1.022 | MaxDD=-2.80% | Calmar=3.234
 Suitability BH  : Ret=6.43% | Sharpe=0.497 | MaxDD=-3.16%
 EqualWeight BH  : Ret=9.13% | Sharpe=0.707 | MaxDD=-5.17%
-Compliance/Cost : VetoRate=0.00% (0/25200) | Remediations=112 | FeeDrag=0.615%
+Compliance/Cost : VetoRate=0.00% (0/25200) | Remediations=17 | FeeDrag=0.048%
 Invariants      : ActiveBreaches=0 | UnresolvedDrift=0 | DoubleFills=0 | MaxConservationErr=0 | PASS=True
-Audit Summary   : Audit summary: 25200 total events, 0 blocked proposals, 112 compliance remediations.
+Proj Residual   : MaxProjectionResidual=5.55112e-17
+Audit Summary   : Audit summary: 25200 total events, 0 blocked proposals, 17 compliance remediations.
 Artifacts       : /app/outputs/yubi-sim_summary.json | /app/outputs/yubi-sim.db
 ```

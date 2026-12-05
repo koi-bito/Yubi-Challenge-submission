@@ -2,7 +2,7 @@
 
 ## Tools & Engines Utilized
 - **Claude (Anthropic):** Initial architecture planning, multi-round trap-finding and plan audit, and post-build code/doc review.
-- **Gemini / Antigravity Coding Agent:** Implementation, LangGraph pipeline & compliance engine build, test suite construction, Docker packaging, and empirical debugging.
+- **Gemini / Antigravity Coding Agent:** Implementation, deterministic finite-state pipeline & compliance engine build, paired CRN harness, stateful Hypothesis & AST mutation verification, Docker digest pinning, and empirical debugging.
 - **Static & Reproducibility Tooling:** `uv` (`uv.lock`), `ruff` (lint + format), `mypy --strict`, `pytest`.
 
 ## Entry 001 — Architectural Plan Audit
@@ -24,3 +24,13 @@
 ## Entry 004 — Pandas `pct_change` Halt-Gap Warning & Test Audit Assertion
 - **Context:** `pytest` surfaced 426 `FutureWarning`s from `pct_change()` default padding (which also turns halted `NaN` prices into fake `0%` returns) and caught an extra ledger defense-in-depth `FAIL_CLOSED_BLOCK` audit row when a passive-drift client emitted `HOLD` during a fault-injected compliance tick.
 - **Fix:** Switched to `pct_change(fill_method=None)` and updated invariant assertion to verify all 10 injected clients logged `FAIL_CLOSED_BLOCK` with zero `EXECUTED` rows on tick 50.
+
+## Entry 005 — Phase 1–3 Quantitative Overhaul & Acceptance Gate (`30` Dev Seeds `1..30`)
+- **Hypothesis & Diagnostic (`phase1_diagnose.py`):** In a Student-t ($\nu=5$) GARCH(1,1) market with i.i.d. drifts, directional momentum has zero true predictability. Paired 30-seed testing confirmed all 12 cross-sectional and all 10 per-asset momentum ICs straddle zero (`XS 1d Spearman=+0.0010, p=0.764`), costing `-7.7 bps` Sharpe (`p=0.0023`) from `0.289%/yr` fee drag, while EWMA vol predicted 5d realized vol (`+0.343, p=7.97e-22`).
+- **Root-Cause Audit (`attr1.db`) & Phase 2 Cost Reduction:** Inspecting `attr1.db` showed 96.06% of fees came from discretionary rebalancing churn and 3,948 micro-trades in `SGOV`. Naive wide deadbands initially trapped `ultra_conservative` accounts in `11.8%` uninvested cash (`0%` yield). Adding `sweep_excess_cash_to_tbill`, restricting discretionary `T0` sells to on-demand buy funding, `6%` spread-scaled deadbands, `0.75%` post-scaling minimum trade size, `25%` edge rebalancing, and batch netting (`p2_sweep_band6_edge25_net`) cut fee drag by `88.6%` (`0.289%/yr -> 0.033%/yr`) and recovered `+0.076` Sharpe vs Phase 1 (`p=0.0126`).
+- **Phase 3 Acceptance Gate:** Removing momentum (`global_inv_vol`) cut fee drag further to `0.018%/yr` and improved dev Sharpe to `0.412` (`vs P1 +0.082, p=0.021`). Portfolio-level vol-targeting (`target_vol_mult`) and `class_inv_vol` degraded aggregate/stress Sharpe and were rejected per the gate.
+
+## Entry 006 — Phase 5–6 Verification, Dependency Pruning & Stale DB Reset Fix
+- **Stateful & Mutation Verification:** Added a `Hypothesis` `RuleBasedStateMachine` vs an independent `Decimal` reference model (`80` runs × `35` steps), `workers=4` parity + SIGKILL crash-resume tests, contradictory-profile tests, and an AST mutation harness achieving `257/257 (100.00%)` killed across `src/compliance/engine.py` (`210/210`) and `src/ledger/store.py` (`47/47`).
+- **LangGraph Removal & Reproducibility:** Replaced `StateGraph` with `_execute_state_machine` in `src/agents/pipeline.py`, pruning 32 dependencies down to 11 runtime packages (`0` vulns in `pip-audit-report.json`), committing `sbom.cdx.json`, digest-pinning `Dockerfile`, and proving identical `--no-cache` image digests under `SOURCE_DATE_EPOCH=1735689600`.
+- **Benchmark Bug Caught in `src/sim/runner.py`:** Running sequential benchmarks revealed stale `{run_id}.db` / `-wal` / `-shm` / `_audit.jsonl` files from earlier `resume=False` runs poisoned subsequent fresh runs with `DUPLICATE_SKIPPED` events. Added explicit artifact cleanup on `resume=False` (plus regression test) before running Phase 7 held-out seeds (`1000..1029`).

@@ -5,7 +5,6 @@ description = "Deterministic multi-agent autonomous portfolio management system 
 readme = "README.md"
 requires-python = ">=3.12,<3.14"
 dependencies = [
-    "langgraph>=0.2.60,<1.1.0",
     "numpy>=2.1.0,<3.0.0",
     "pandas>=2.2.3,<3.0.0",
     "pydantic>=2.10.0,<3.0.0",
@@ -14,6 +13,7 @@ dependencies = [
 
 [dependency-groups]
 dev = [
+    "hypothesis>=6.170.28",
     "mypy>=1.13.0",
     "pandas-stubs>=2.2.3.241126",
     "pytest>=8.3.0",

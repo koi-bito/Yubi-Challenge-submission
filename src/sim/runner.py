@@ -12,6 +12,7 @@ from typing import Any
 import numpy as np
 
 from agents.llm_adapter import LLMMode, summarize_audit_events
+from agents.optimizer import OptimizerConfig
 from agents.pipeline import run_client_tick_pipeline
 from agents.research import MarketSignals, compute_market_signals
 from assets.models import AssetUniverse
@@ -28,13 +29,20 @@ from sim.metrics import BenchmarkSummary, compute_baselines, compute_nav_stats
 _W_ASSETS: AssetUniverse | None = None
 _W_RULES: RuleSet | None = None
 _W_MAX_RETRIES: int = 2
+_W_OPT_CONFIG: OptimizerConfig | None = None
 
 
-def _init_worker(assets: AssetUniverse, rules: RuleSet, max_retries: int) -> None:
-    global _W_ASSETS, _W_RULES, _W_MAX_RETRIES
+def _init_worker(
+    assets: AssetUniverse,
+    rules: RuleSet,
+    max_retries: int,
+    optimizer_config: OptimizerConfig,
+) -> None:
+    global _W_ASSETS, _W_RULES, _W_MAX_RETRIES, _W_OPT_CONFIG
     _W_ASSETS = assets
     _W_RULES = rules
     _W_MAX_RETRIES = max_retries
+    _W_OPT_CONFIG = optimizer_config
 
 
 def _worker_process_client(
@@ -64,6 +72,7 @@ def _worker_process_client(
         run_id=run_id,
         max_retries=_W_MAX_RETRIES,
         simulate_compliance_error=sim_err,
+        optimizer_config=_W_OPT_CONFIG,
     )
     elapsed_ms = (time.perf_counter_ns() - t0) / 1_000_000.0
     return (client.client_id, batch, recs, outcome_ov, pre_drift, elapsed_ms)
@@ -105,11 +114,22 @@ def run_simulation(
     max_ticks: int | None = None,
     llm_mode: LLMMode = "off",
     simulate_compliance_error_tick: int | None = None,
+    optimizer_config: OptimizerConfig | None = None,
 ) -> SimulationResult:
     """Run full multi-agent simulation with tick-barrier synchronization and invariant checks."""
+    opt_cfg = optimizer_config or OptimizerConfig()
     effective_run_id = run_id or f"run-{uuid.uuid4().hex[:10]}"
     db_path = (output_dir / f"{effective_run_id}.db") if output_dir else None
     jsonl_path = (output_dir / f"{effective_run_id}_audit.jsonl") if output_dir else None
+    if not resume:
+        for stale in (
+            db_path,
+            Path(f"{db_path}-wal") if db_path is not None else None,
+            Path(f"{db_path}-shm") if db_path is not None else None,
+            jsonl_path,
+        ):
+            if stale is not None and stale.exists():
+                stale.unlink()
 
     tick0_prices = clock.current_prices(0)
     client_map = {c.client_id: c for c in clients}
@@ -156,7 +176,7 @@ def run_simulation(
             pool = ProcessPoolExecutor(
                 max_workers=workers,
                 initializer=_init_worker,
-                initargs=(assets, rules, max_retries),
+                initargs=(assets, rules, max_retries, opt_cfg),
             )
 
         for tick in range(start_tick, total_target_ticks):
@@ -210,6 +230,7 @@ def run_simulation(
                         run_id=effective_run_id,
                         max_retries=max_retries,
                         simulate_compliance_error=inject_err,
+                        optimizer_config=opt_cfg,
                     )
                     elapsed_ms = (time.perf_counter_ns() - t0) / 1_000_000.0
                     worker_outputs.append((c.client_id, batch, recs, ov, pre_drift, elapsed_ms))

@@ -8,7 +8,7 @@ from decimal import Decimal
 import numpy as np
 from pydantic import BaseModel, ConfigDict
 
-from agents.optimizer import _eligible_assets, _project_target_weights
+from agents.optimizer import OptimizerConfig, _eligible_assets, _project_target_weights
 from assets.models import AssetUniverse
 from clients.models import ZERO, ClientProfile
 from compliance.models import RuleSet
@@ -119,13 +119,13 @@ def compute_nav_stats(
     )
 
 
-def compute_baselines(
+def compute_baseline_curves(
     clock: SimulationClock,
     clients: tuple[ClientProfile, ...],
     assets: AssetUniverse,
     rules: RuleSet,
-) -> tuple[PortfolioPerformanceStats, PortfolioPerformanceStats]:
-    """Compute (equal_weight_buy_hold, suitability_adjusted_static_buy_hold) across clock ticks."""
+) -> tuple[list[list[float]], list[list[float]]]:
+    """Compute per-client NAV curves for (equal_weight_bh, suitability_adjusted_static_bh)."""
     num_ticks = clock.num_ticks
     tickers = list(assets.tickers())
     # Build price matrix [num_ticks, num_assets] using forward-fill for halted prices
@@ -160,6 +160,7 @@ def compute_baselines(
     from compliance.schemas import RemediationConstraints
 
     empty_rem = RemediationConstraints()
+    static_cfg = OptimizerConfig(strategy_mode="legacy_momentum", target_vol_mult=None)
 
     for client in clients:
         init_val = float(client.initial_cash) + sum(
@@ -178,6 +179,7 @@ def compute_baselines(
             signals_vol=prior_vol,
             regime_scale=1.0,
             buf=rules.remediation_buffer,
+            config=static_cfg,
         )
         w_vec = np.array([float(w_map.get(tk, ZERO)) for tk in tickers], dtype=np.float64)
         cash_frac = max(0.0, 1.0 - float(np.sum(w_vec)))
@@ -185,4 +187,15 @@ def compute_baselines(
         suit_curve = (rel_px @ w_vec) + cash_frac
         suit_curves.append((suit_curve * init_val).tolist())
 
+    return (eq_curves, suit_curves)
+
+
+def compute_baselines(
+    clock: SimulationClock,
+    clients: tuple[ClientProfile, ...],
+    assets: AssetUniverse,
+    rules: RuleSet,
+) -> tuple[PortfolioPerformanceStats, PortfolioPerformanceStats]:
+    """Compute (equal_weight_buy_hold, suitability_adjusted_static_buy_hold) across clock ticks."""
+    eq_curves, suit_curves = compute_baseline_curves(clock, clients, assets, rules)
     return (compute_nav_stats(eq_curves), compute_nav_stats(suit_curves))

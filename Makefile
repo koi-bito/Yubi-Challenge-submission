@@ -1,9 +1,10 @@
 .PHONY: build run test lint typecheck check clean
 
 IMAGE_NAME := yubi-pms:submission
+SOURCE_DATE_EPOCH ?= 1735689600
 
 build:
-	docker build -t $(IMAGE_NAME) .
+	docker buildx build --provenance=false --build-arg SOURCE_DATE_EPOCH=$(SOURCE_DATE_EPOCH) --output type=docker,rewrite-timestamp=true -t $(IMAGE_NAME) .
 
 run:
 	docker run --rm $(IMAGE_NAME)

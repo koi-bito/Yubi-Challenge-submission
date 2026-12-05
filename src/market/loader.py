@@ -67,12 +67,22 @@ def load_market_data(path: Path, assets: AssetUniverse | None = None) -> MarketD
     except Exception as exc:
         raise MarketDataError(f"Failed to parse market CSV {path}: {exc}") from exc
 
-    if raw_df.empty:
-        raise MarketDataError(f"Market data CSV {path} is empty.")
+    return market_data_from_dataframe(raw_df, assets=assets, source_label=str(path))
 
-    lower_cols = {c.strip().lower(): c for c in raw_df.columns}
+
+def market_data_from_dataframe(
+    raw_df: pd.DataFrame,
+    assets: AssetUniverse | None = None,
+    source_label: str = "<dataframe>",
+) -> MarketData:
+    """Normalize wide (`date,T1,T2,...`) or tidy (`date,ticker,close`) DataFrame to MarketData."""
+    if raw_df.empty:
+        raise MarketDataError(f"Market data {source_label} is empty.")
+
+    raw_df = raw_df.copy()
+    lower_cols = {str(c).strip().lower(): c for c in raw_df.columns}
     if "date" not in lower_cols:
-        raise MarketDataError(f"Market data CSV {path} must contain a 'date' column.")
+        raise MarketDataError(f"Market data {source_label} must contain a 'date' column.")
 
     date_col = lower_cols["date"]
     warnings: list[str] = []
@@ -97,7 +107,7 @@ def load_market_data(path: Path, assets: AssetUniverse | None = None) -> MarketD
             warnings.append(f"Dropped {bad_dates} row(s) with unparseable dates.")
             raw_df = raw_df.dropna(subset=[date_col])
         if raw_df.empty:
-            raise MarketDataError(f"Market data CSV {path} has zero valid dates.")
+            raise MarketDataError(f"Market data {source_label} has zero valid dates.")
         dup_count = int(raw_df.duplicated(subset=[date_col]).sum())
         if dup_count > 0:
             warnings.append(f"Deduplicated {dup_count} duplicate date row(s), keeping last.")
