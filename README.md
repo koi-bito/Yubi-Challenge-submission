@@ -16,18 +16,24 @@ A deterministic, multi-agent portfolio management system orchestrating **Researc
 
 ## One-Command Execution
 
-Runs the **full 50-account × 504-tick simulation** offline on the bundled dataset (`data/`), requiring **zero API keys and zero network calls**, completing in **~12s** in Docker (well under the 3-minute limit). Exits `0` **only if** all runtime invariants hold (`ActiveBreaches == 0`, `UnresolvedDrift == 0`, `DoubleFills == 0`, `MaxConservationErr == 0`).
+Runs the **full 50-account × 504-tick simulation** offline on the bundled dataset (`data/`), requiring **zero API keys and zero network calls**, completing in **~12–13s** inside the Linux Docker container (`--workers 4`; ~18s on the Windows 11 `spawn` host — well under the 3-minute limit). Exits `0` **only if** all runtime invariants hold (`ActiveBreaches == 0`, `UnresolvedDrift == 0`, `DoubleFills == 0`, `MaxConservationErr == 0`).
 
 ```bash
-# Reproducible timestamped image build (see Makefile / Dockerfile)
+# Build & run offline simulation in Docker (`make run` depends on `build`)
 make build
-docker run --rm --network none yubi-pms:submission
+make run
+
+# Run full test suite inside an isolated offline Linux test container (248 tests)
+make test
 ```
 
-Local run without Docker:
+Local run & quality gates without Docker:
 ```bash
 uv sync --frozen
 uv run yubi-pms
+make lint        # uv run ruff check src tests scripts && uv run ruff format --check src tests scripts
+make typecheck   # uv run mypy src tests scripts
+make test-host   # uv run pytest -v
 ```
 
 ---
@@ -65,10 +71,14 @@ Optional LLM mode (`--llm-mode api`) reads `LLM_API_KEY`, `LLM_API_URL`, and `LL
 uv run python -m sim.audit_cli --db outputs/yubi-sim.db --verdict BLOCK --limit 20
 
 # Run full unit, invariant, stateful property, and adversarial suites + strict quality gates
+# (identical to `make lint`, `make typecheck`, and `make test-host`)
 uv run ruff check src tests scripts
 uv run ruff format --check src tests scripts
 uv run mypy src tests scripts
 uv run pytest -v
+
+# Or build & run all 248 tests inside the isolated Linux test container:
+make test
 
 # Reproduce empirical evaluation & verification suites (explicit seed scopes)
 uv run python scripts/benchmark.py           # 5-seed runtime & financial check (42,101,202,303,404)
@@ -79,14 +89,16 @@ uv run python scripts/phase7_holdout_freeze.py  # 30 held-out seeds (1000..1029)
 
 ---
 
-## Sample Observed Output (`docker run --rm --network none yubi-pms:submission`, bundled `sample_market.csv`)
+## Sample Observed Output (`make run` — Linux Docker container, `--network none`, `--workers 4`, `sample_market.csv`)
+
+(Financial and invariant metrics below are deterministic across runs; wall-clock timing varies slightly by VM/host load — see [docs/PERFORMANCE.md](docs/PERFORMANCE.md) for Windows host vs. Linux container timing comparisons.)
 
 ```text
 === Yubi Autonomous Portfolio Management System (Problem 5) ===
 Run ID          : yubi-sim
 Clients / Ticks : 50 accounts x 504 ticks
-Wall Time       : 12.18s (2069.7 client-ticks/s)
-Latency (ms)    : p50=0.179 | p95=0.381 | p99=0.481
+Wall Time       : 12.91s (1951.4 client-ticks/s)
+Latency (ms)    : p50=0.184 | p95=0.384 | p99=0.485
 System Perf     : Ret=7.31% | Sharpe=0.645 | Sortino=1.022 | MaxDD=-2.80% | Calmar=3.234
 Suitability BH  : Ret=6.43% | Sharpe=0.497 | MaxDD=-3.16%
 EqualWeight BH  : Ret=9.13% | Sharpe=0.707 | MaxDD=-5.17%

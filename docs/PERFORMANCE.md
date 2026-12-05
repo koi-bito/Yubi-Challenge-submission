@@ -44,11 +44,14 @@ Evaluated **once after full configuration freeze** (`outputs/diagnostics/phase7_
 
 ---
 
-## 3. Runtime & Parallel Scaling Suite — 5 Seeds (`42, 101, 202, 303, 404`, Post-Phase 6)
+## 3. Runtime & Parallel Scaling Benchmark Only — Not a Performance Claim
 
-From `outputs/benchmarks/benchmark_5seeds.json` (`126,000` client-ticks, post-LangGraph pruning):
+> **Scope note:** Financial performance metrics are reported strictly on the 30-seed held-out (`1000..1029`) and 30-seed dev (`1..30`) suites above. The 5-seed suite (`42, 101, 202, 303, 404`, `126,000` client-ticks, `0` breaches, `0.00%` vetoes) below profiles runtime, latency, and worker scaling only (`outputs/benchmarks/benchmark_5seeds.json`).
 
-- **Financials (`5` seeds):** System `Ret = 6.47% ± 5.29%`, `Sharpe = 0.315 ± 1.087`, `Sortino = 0.765 ± 1.817`, `MaxDD = -3.40% ± 1.33%`, `Calmar = 3.072 ± 2.127`, `FeeDrag (2yr) = 0.041% ± 0.012%`, `VetoRate = 0.00%`, `Breaches = 0`. (Suitability BH `6.46% / 0.244 / -3.47%`; Equal-Weight BH `7.92% / 0.249 / -6.68%`).
+### Host Profiling — Windows 11 (`Python 3.13.13`, `ProcessPoolExecutor` spawn)
 - **5-Seed Per-Decision Latency (`workers=4`):** `p50 = 0.194 ± 0.002 ms` | `p95 = 0.413 ± 0.004 ms` | `p99 = 0.515 ± 0.007 ms`.
 - **5-Seed Parallel Throughput (`workers=4`):** `1383.7 ± 18.3 client-ticks/sec`.
-- **Sequential vs. Parallel Timing (Seed 42):** `workers=1` took `18.49s` (`1363.1/s`; cut from `37.93s` before removing LangGraph) vs. `workers=4` at `18.33s` (`1.01x` speedup — bounded at 50 accounts by fixed tick-barrier IPC pickling and single-writer SQLite WAL commits).
+- **Sequential vs. Parallel Wall Time (Seed 42, Windows 11 host):** `workers=1` finished in `18.49s` (`1363.1 client-ticks/s`, halved from `37.93s` prior to LangGraph removal) vs. `workers=4` at `18.33s` (`1.01x` speedup — bounded at 50 accounts by fixed tick-barrier IPC pickling and single-writer SQLite WAL commits).
+
+### Container Profiling — Linux Docker (`python:3.13.3-slim-bookworm` VM, `fork`, `--network none`)
+- **Default Dataset (`data/sample_market.csv`, `workers=4`):** Runs in `~12–13s` (`>1,950 client-ticks/sec`; exact single-run telemetry in [README.md](../README.md) and [TESTING.md](TESTING.md)) — faster than the Windows host primarily because Linux `fork` avoids Windows process-spawn overhead.

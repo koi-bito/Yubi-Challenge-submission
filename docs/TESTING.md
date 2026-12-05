@@ -1,7 +1,7 @@
 # Testing & Invariant Verification Report
 
 ## Automated Test Suite & Quality Gates (`uv run pytest -v`)
-- **Collection Scope:** `248` tests (`36` unit/property, `2` full-horizon invariants, `210` adversarial/fuzz/parallel/crash-resume) verified alongside `uv run ruff check src tests scripts`, `uv run ruff format --check src tests scripts`, and `uv run mypy src tests scripts` (`54 source files`).
+- **Collection & Container Scope:** `248` tests (`36` unit/property, `2` full-horizon invariants, `210` adversarial/fuzz/parallel/crash-resume) verified both inside an isolated `--network none` Linux test container (`make test`, `Dockerfile --target test`: **`248 passed in 130.32s`**) and on the host alongside `make lint` (`uv run ruff check src tests scripts` + `uv run ruff format --check src tests scripts`) and `make typecheck` (`uv run mypy src tests scripts`, `54 source files`).
 
 ### 1. Unit & Stateful Property Tests (`tests/unit/`) — 36 tests
 - **Compliance & Boundary Coverage (`test_compliance_engine.py`, 20 tests):** Atomic multi-order cash checks (`R01`), passive drift detection & `HOLD` blocking (`R_DRIFT_UNREMEDIATED`), breach-reducing sell allowance vs. ineligible pairing, Tier 1 remediation overriding Tier 2 turnover cap, `FAIL_CLOSED_BLOCK` on exception, `R03` halted-ticker blocking, exact drift tolerance boundary checks (`test_detect_drift_exact_boundaries`), and 12 parametrized evaluation cases (`12/12`).
@@ -17,14 +17,15 @@
 - **Workers=4 Parity, SIGKILL Crash-Resume & Contradictory Profiles (`test_crash_resume_hash.py`, `test_phase5_verification.py`):** Exact bit-for-bit final state/NAV parity between `workers=1` and `workers=4` across 50 clients; live subprocess SIGKILL mid-run at `--workers 4` (`checkpoint_every=25`) resuming with bit-for-bit identical checkpoint hash; contradictory all-excluded / zero-equity profiles (`0` breaches); and stale `{run_id}.db` reset verification on `resume=False` re-runs (`0` `DUPLICATE_SKIPPED` rows).
 
 ### 4. AST Mutation Testing (`scripts/mutation_test.py`)
-- Executed programmatic behavioral AST mutation (`outputs/diagnostics/phase5_mutation_report.json`) across `src/compliance/engine.py` and `src/ledger/store.py`: **`257 / 257` mutants killed (100.00% mutation score, `0` survivors)** — `210/210` in `src/compliance/engine.py` and `47/47` in `src/ledger/store.py`.
+- Executed programmatic behavioral AST mutation (`outputs/diagnostics/phase5_mutation_report.json`) across `src/compliance/engine.py` and `src/ledger/store.py`: **`257 / 257` killed (`100.00%`, `0` timeouts, `0` survivors)** — `210/210` in `src/compliance/engine.py` and `47/47` in `src/ledger/store.py`.
+- **Mutation operators applied:** `Compare` operator flips (`<`/`<=`/`>`/`>=`/`==`/`!=`/`in`/`not in`), `BoolOp` (`and` <-> `or`), unary `not` removal, non-string arithmetic (`+`/`-`/`*`), and non-keyword `bool` literal flips — deliberately excluding docstrings, imports, type annotations, SQL `execute*` strings, and `message/reason/description` formatting (which explains why untestable equivalent boilerplate/string mutants do not arise).
 
 ### 5. Supply Chain & Reproducible Offline Docker Verification
-- **Dependency Audit & SBOM:** `LangGraph` pruned; runtime production environment holds **11 pinned dependencies** (`outputs/prod-requirements.txt`), CycloneDX SBOM committed at `sbom.cdx.json`, and `pip-audit-report.json` reports **0 known vulnerabilities**.
-- **Reproducible Double Build:** Two clean `--no-cache` builds of digest-pinned `Dockerfile` (`python:3.13.3-slim-bookworm` + `uv:0.13.10`, `--provenance=false`, `rewrite-timestamp=true`, `SOURCE_DATE_EPOCH=1735689600`) produced bit-for-bit identical image digests: `sha256:130228a7455911ab82cbe8c4ee11694f4183c892a83216a7d8695652d848edf8`.
-- **Offline Container Verification (`--network none`):**
-  - Default bundled dataset (`sample_market.csv`): `12.91s` (`1951.4/s`), `p50=0.184 ms`, `p99=0.485 ms`, `Ret=7.31%`, `Sharpe=0.645`, `MaxDD=-2.80%`, `FeeDrag=0.048%`, `VetoRate=0.00%`, `ActiveBreaches=0`, `DoubleFills=0`, `MaxConservationErr=0`, `PASS=True`.
-  - Adversarial crash override (`--market-data /app/data/adversarial_crash.csv`): `12.16s` (`2071.8/s`), `Ret=1.60%`, `Sharpe=-0.119`, `MaxDD=-16.06%` (vs. `-1.58% / -21.49%` Suitability BH and `-7.69% / -37.47%` Equal-Weight BH), `FeeDrag=0.062%`, `PASS=True`.
+- **Dependency Audit & SBOM:** `LangGraph` pruned; `runtime` image installs **11 pinned dependencies** (`outputs/prod-requirements.txt`, zero `pytest`/dev packages), CycloneDX SBOM committed at `sbom.cdx.json`, and `pip-audit-report.json` reports **0 known vulnerabilities**.
+- **Reproducible Double Build:** Two clean `--no-cache` builds of multi-stage digest-pinned `Dockerfile` (`runtime` stage: `python:3.13.3-slim-bookworm` + `uv:0.13.10`, `--provenance=false`, `rewrite-timestamp=true`, `SOURCE_DATE_EPOCH=1735689600`) produced bit-for-bit identical image digests: `sha256:48ecbf56b021b700379759cfb8f255a67a10c424219a4564c5d10af189faafc0`.
+- **Offline `runtime` Container Verification (`--network none`, `--workers 4`, Linux container):**
+  - Default bundled dataset (`sample_market.csv`): `12.18s` (`2069.3/s`), `p50=0.176 ms`, `p99=0.472 ms`, `Ret=7.31%`, `Sharpe=0.645`, `MaxDD=-2.80%`, `FeeDrag=0.048%`, `VetoRate=0.00%`, `ActiveBreaches=0`, `DoubleFills=0`, `MaxConservationErr=0`, `PASS=True`.
+  - Adversarial crash override (`--market-data /app/data/adversarial_crash.csv`): `11.44s` (`2202.3/s`), `Ret=1.60%`, `Sharpe=-0.119`, `MaxDD=-16.06%` (vs. `-1.58% / -21.49%` Suitability BH and `-7.69% / -37.47%` Equal-Weight BH), `FeeDrag=0.062%`, `PASS=True`.
 
 ## Explicitly Not Tested
 - Live network calls to `--llm-mode ollama` or external `--llm-mode api` endpoints (optional adapters intentionally excluded from deterministic CI and the 11-dependency runtime image).
