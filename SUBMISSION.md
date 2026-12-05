@@ -2,7 +2,7 @@ Submission Header: Problem 5 – Autonomous Portfolio Management System
 Candidate Name: Kunal Aggarwal
 Institution & Roll Identifier: Vellore Institute of Technology | 23BCE10544
 GitHub Repository Link: https://github.com/koi-bito/Yubi-Challenge-submission
-Target Commit Hash: 4f28bdc
+Target Commit Hash: [PENDING]
 
 # 1. Problem Definition
 
@@ -31,7 +31,7 @@ Orchestrated as a pure-Python typed finite-state pipeline (`_execute_state_machi
 
 - **Rule Hierarchy:** Tier 0 Solvency (`R01–R03`) > Tier 1 Suitability (`R04–R09`: equity %, liquid reserve, single-asset cap, duration, credit/HY caps, T+N settlement) > Tier 2 Turnover (`R10`). Passive drift remediation supersedes Tier 2.
 - **Verification Rigor:** Verified across 248 automated tests including Hypothesis `RuleBasedStateMachine` ledger tests (`80 × 35` steps asserting `ok == expected.allowed`), `workers=4` sequential parity, `workers=4` SIGKILL resume hash parity, contradictory-profile tests, and targeted AST mutation (`257/257` killed, `0` timeouts, `0` survivors across `compliance/engine.py` and `ledger/store.py`). Because construction enforces polytope bounds before proposing, live normal vetoes are `0/25,200`; gate enforcement is proven directly by the state-machine, boundary, adversarial, and `210` compliance-mutant suites.
-- **Supply Chain:** Multi-stage digest-pinned `Dockerfile` (`python:3.13.3-slim-bookworm` + `uv:0.13.10`; `--target test` isolated from `--no-dev` `runtime` stage, digest `sha256:48ecbf56b021b700379759cfb8f255a67a10c424219a4564c5d10af189faafc0`), `sbom.cdx.json`, and `pip-audit-report.json`.
+- **Supply Chain:** Multi-stage digest-pinned `Dockerfile` (`python:3.13.3-slim-bookworm` + `uv:0.13.10`; `--target test` isolated from `--no-dev` `runtime` stage, digest `sha256:8be161038bd81eccd6ddcd2f7224826a7b0e85e1d9d8d0f4de672187811bd4ba`), `sbom.cdx.json`, and `pip-audit-report.json`.
 
 # 6. Empirical Benchmarks & Statistical Validation
 

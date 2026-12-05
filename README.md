@@ -81,7 +81,7 @@ uv run pytest -v
 make test
 
 # Reproduce empirical evaluation & verification suites (explicit seed scopes)
-uv run python scripts/benchmark.py           # 5-seed runtime & financial check (42,101,202,303,404)
+uv run python scripts/benchmark.py           # 5-seed runtime & latency benchmark only (42,101,202,303,404)
 uv run python scripts/phase4_stats_suite.py  # 30 dev seeds (1..30) statistical suite & null tests
 uv run python scripts/mutation_test.py       # 257 AST mutants across compliance & ledger
 uv run python scripts/phase7_holdout_freeze.py  # 30 held-out seeds (1000..1029) headline check
@@ -89,16 +89,16 @@ uv run python scripts/phase7_holdout_freeze.py  # 30 held-out seeds (1000..1029)
 
 ---
 
-## Sample Observed Output (`make run` — Linux Docker container, `--network none`, `--workers 4`, `sample_market.csv`)
+## Sample Observed Output (`make run` — single default seed `data/sample_market.csv`, Linux Docker, `--network none`, `--workers 4`)
 
-(Financial and invariant metrics below are deterministic across runs; wall-clock timing varies slightly by VM/host load — see [docs/PERFORMANCE.md](docs/PERFORMANCE.md) for Windows host vs. Linux container timing comparisons.)
+(Single default seed `data/sample_market.csv` only — not a multi-seed evaluation claim; see [docs/PERFORMANCE.md](docs/PERFORMANCE.md) for 30-seed held-out and dev statistics. Financial and invariant figures below are deterministic; wall-clock timing varies slightly by VM/host load, e.g. `12.18s` warm vs `16.02s` clean-clone build.)
 
 ```text
 === Yubi Autonomous Portfolio Management System (Problem 5) ===
 Run ID          : yubi-sim
 Clients / Ticks : 50 accounts x 504 ticks
-Wall Time       : 12.91s (1951.4 client-ticks/s)
-Latency (ms)    : p50=0.184 | p95=0.384 | p99=0.485
+Wall Time       : 12.18s (2069.3 client-ticks/s)
+Latency (ms)    : p50=0.176 | p95=0.381 | p99=0.472
 System Perf     : Ret=7.31% | Sharpe=0.645 | Sortino=1.022 | MaxDD=-2.80% | Calmar=3.234
 Suitability BH  : Ret=6.43% | Sharpe=0.497 | MaxDD=-3.16%
 EqualWeight BH  : Ret=9.13% | Sharpe=0.707 | MaxDD=-5.17%

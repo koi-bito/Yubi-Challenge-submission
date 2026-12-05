@@ -22,9 +22,9 @@
 
 ### 5. Supply Chain & Reproducible Offline Docker Verification
 - **Dependency Audit & SBOM:** `LangGraph` pruned; `runtime` image installs **11 pinned dependencies** (`outputs/prod-requirements.txt`, zero `pytest`/dev packages), CycloneDX SBOM committed at `sbom.cdx.json`, and `pip-audit-report.json` reports **0 known vulnerabilities**.
-- **Reproducible Double Build:** Two clean `--no-cache` builds of multi-stage digest-pinned `Dockerfile` (`runtime` stage: `python:3.13.3-slim-bookworm` + `uv:0.13.10`, `--provenance=false`, `rewrite-timestamp=true`, `SOURCE_DATE_EPOCH=1735689600`) produced bit-for-bit identical image digests: `sha256:48ecbf56b021b700379759cfb8f255a67a10c424219a4564c5d10af189faafc0`.
+- **Reproducible Double Build:** Two clean `--no-cache` builds of multi-stage digest-pinned `Dockerfile` (`runtime` stage: `python:3.13.3-slim-bookworm` + `uv:0.13.10`, `--provenance=false`, `rewrite-timestamp=true`, `SOURCE_DATE_EPOCH=1735689600`) produced bit-for-bit identical image digests: `sha256:8be161038bd81eccd6ddcd2f7224826a7b0e85e1d9d8d0f4de672187811bd4ba`.
 - **Offline `runtime` Container Verification (`--network none`, `--workers 4`, Linux container):**
-  - Default bundled dataset (`sample_market.csv`): `12.18s` (`2069.3/s`), `p50=0.176 ms`, `p99=0.472 ms`, `Ret=7.31%`, `Sharpe=0.645`, `MaxDD=-2.80%`, `FeeDrag=0.048%`, `VetoRate=0.00%`, `ActiveBreaches=0`, `DoubleFills=0`, `MaxConservationErr=0`, `PASS=True`.
+  - Single default seed (`data/sample_market.csv`, not a multi-seed benchmark): `12.18s` (`2069.3/s`), `p50=0.176 ms`, `p99=0.472 ms`, `Ret=7.31%`, `Sharpe=0.645`, `MaxDD=-2.80%`, `FeeDrag=0.048%`, `VetoRate=0.00%`, `ActiveBreaches=0`, `DoubleFills=0`, `MaxConservationErr=0`, `PASS=True`.
   - Adversarial crash override (`--market-data /app/data/adversarial_crash.csv`): `11.44s` (`2202.3/s`), `Ret=1.60%`, `Sharpe=-0.119`, `MaxDD=-16.06%` (vs. `-1.58% / -21.49%` Suitability BH and `-7.69% / -37.47%` Equal-Weight BH), `FeeDrag=0.062%`, `PASS=True`.
 
 ## Explicitly Not Tested
